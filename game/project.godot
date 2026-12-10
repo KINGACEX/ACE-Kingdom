@@ -8,6 +8,7 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [autoload]
 NetSession="*res://scripts/network_manager.gd"
+ProfileManager="*res://scripts/profile_manager.gd"
 
 [display]
 window/size/viewport_width=1280
