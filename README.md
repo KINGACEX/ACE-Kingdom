@@ -19,6 +19,7 @@ This repository contains the game project, engineering documentation, and verifi
 
 ## Implemented prototype slices
 
+- **Rush Central:** central plaza blockout, three activity portal frames, activity selection, and return-to-hub flow.
 - **Rush Arena:** five ordered checkpoints, timer, jump/sprint movement, and touch-control UI.
 - **Rush Racing:** a stylized arcade vehicle and five-gate circuit with a return-to-start finish condition.
 - **Rush Sports / Goal Rush:** two teams, two goals, server-validated kick requests, server-simulated ball movement, replicated scores, and match-end conditions.
@@ -32,6 +33,7 @@ This repository contains the game project, engineering documentation, and verifi
 - 2/4/8/12-client load tests and disconnect/rejoin behavior.
 - Real Android touch usability, screen-layout, export, and performance validation.
 - Vehicle racing is currently solo-only.
+- Rush Arena checkpoint scoring is currently solo-only.
 - Player profiles and progression are local prototype data, not a secure cross-device account service.
 - No dedicated server deployment, public matchmaking, or moderation backend yet.
 
