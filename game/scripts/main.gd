@@ -477,6 +477,7 @@ func _start_solo() -> void:
 	players_container.add_child(solo_player)
 	player = solo_player
 	player.position = Vector3(0, 0.2, 10)
+	player.rotation.y = 0.0
 	action_button.text = "JUMP"
 	_on_session_status_changed("Solo practice ready. WASD/arrows or touch controls; SPACE/JUMP to jump.")
 
@@ -504,6 +505,7 @@ func _start_run() -> void:
 	checkpoint_index = 0
 	elapsed = 0.0
 	player.position = Vector3(0, 0.2, 10)
+	player.rotation.y = 0.0
 	player.velocity = Vector3.ZERO
 	active_mode = "arena"
 	activity_active = true
@@ -581,6 +583,7 @@ func _place_sports_players() -> void:
 			spawn_z = -28.0 - float(slot / 3) * 2.6
 		var lane_x := 170.0 + float((slot % 3) - 1) * 3.2
 		sports_player.global_position = Vector3(lane_x, 0.2, spawn_z)
+		sports_player.rotation.y = 0.0 if sports_player.team_id == 0 else PI
 		sports_player.velocity = Vector3.ZERO
 
 func _kick_sports_ball() -> void:
@@ -717,6 +720,7 @@ func _reset_run() -> void:
 		return
 	if is_instance_valid(player):
 		player.position = Vector3(0, 0.2, 10)
+		player.rotation.y = 0.0
 		player.velocity = Vector3.ZERO
 	checkpoint_index = 0
 	elapsed = 0.0
