@@ -53,7 +53,7 @@ Use only a network you own or have permission to test. This is a local developme
 - Goal Rush has server-authoritative ball movement and scoring in code; multi-device match validation remains outstanding.
 - XP and cosmetic unlocks are stored locally; cross-device profile synchronization is not implemented.
 - The 8–12 player target is not yet load-tested.
-- Temporary primitive geometry and capsule character; no final character art, animation set, or production environment art.
+- Character visuals are a procedural stylized runner; world props and vehicle geometry are still blockout-quality, with no final animation set or production environment art.
 - No cross-device profile service, public matchmaking, dedicated server deployment, or moderation backend.
 - Touch layout is an initial implementation and still requires real-device testing.
 
