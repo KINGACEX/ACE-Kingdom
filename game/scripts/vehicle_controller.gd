@@ -12,6 +12,25 @@ var current_speed: float = 0.0
 var touch_input: Vector2 = Vector2.ZERO
 var brake_requested: bool = false
 
+func _ready() -> void:
+	var body_material := StandardMaterial3D.new()
+	body_material.albedo_color = Color(0.06, 0.68, 0.9)
+	body_material.metallic = 0.28
+	body_material.roughness = 0.32
+	$Body.material_override = body_material
+
+	var cabin_material := StandardMaterial3D.new()
+	cabin_material.albedo_color = Color(0.08, 0.14, 0.22)
+	cabin_material.metallic = 0.18
+	cabin_material.roughness = 0.2
+	$Cabin.material_override = cabin_material
+
+	var wheel_material := StandardMaterial3D.new()
+	wheel_material.albedo_color = Color(0.018, 0.025, 0.04)
+	wheel_material.roughness = 0.88
+	for wheel_name in ["WheelFrontLeft", "WheelFrontRight", "WheelRearLeft", "WheelRearRight"]:
+		(get_node(wheel_name) as MeshInstance3D).material_override = wheel_material
+
 func set_touch_input(value: Vector2) -> void:
 	touch_input = value.limit_length(1.0)
 
