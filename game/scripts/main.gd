@@ -4,10 +4,12 @@ const PLAYER_SCENE: PackedScene = preload("res://scenes/player.tscn")
 const VEHICLE_SCENE: PackedScene = preload("res://scenes/vehicle.tscn")
 
 var player: RushPlayer
-var vehicle: RushVehicle
+var vehicle: RushHoverPod
 var sports_ball: RigidBody3D
 var players_container: Node3D
 var player_spawner: MultiplayerSpawner
+var vehicles_container: Node3D
+var vehicle_spawner: MultiplayerSpawner
 var address_input: LineEdit
 var name_input: LineEdit
 var profile_label: Label
@@ -15,6 +17,8 @@ var cosmetic_label: Label
 var action_button: Button
 var checkpoint_index: int = 0
 var race_checkpoint_index: int = 0
+var race_progress: Dictionary = {}
+var race_finish_times: Dictionary = {}
 var sports_blue_score: int = 0
 var sports_red_score: int = 0
 var sports_sync_timer: float = 0.0
@@ -23,6 +27,7 @@ var activity_active: bool = false
 var active_mode: String = ""
 var checkpoint_total: int = 5
 const RACE_CHECKPOINT_TOTAL: int = 5
+const RACE_SESSION_SECONDS: float = 180.0
 const SPORTS_SESSION_SECONDS: float = 120.0
 const SPORTS_GOAL_TARGET: int = 5
 
@@ -77,6 +82,16 @@ func _setup_multiplayer() -> void:
 	player_spawner.spawn_function = _spawn_network_player
 	add_child(player_spawner)
 
+	vehicles_container = Node3D.new()
+	vehicles_container.name = "Vehicles"
+	add_child(vehicles_container)
+
+	vehicle_spawner = MultiplayerSpawner.new()
+	vehicle_spawner.name = "VehicleSpawner"
+	vehicle_spawner.spawn_path = NodePath("../Vehicles")
+	vehicle_spawner.spawn_function = _spawn_network_vehicle
+	add_child(vehicle_spawner)
+
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connected_to_server.connect(_on_connected_to_server)
@@ -99,6 +114,20 @@ func _add_network_player(peer_id: int) -> void:
 		return
 	player_spawner.spawn({"peer_id": peer_id})
 
+func _spawn_network_vehicle(data: Variant) -> Node:
+	var peer_id: int = int(data.get("peer_id", 1))
+	var spawned_vehicle := VEHICLE_SCENE.instantiate() as RushHoverPod
+	spawned_vehicle.name = str(peer_id)
+	spawned_vehicle.setup_vehicle(peer_id)
+	if peer_id == multiplayer.get_unique_id():
+		vehicle = spawned_vehicle
+	return spawned_vehicle
+
+func _add_network_vehicle(peer_id: int) -> void:
+	if vehicles_container.has_node(str(peer_id)):
+		return
+	vehicle_spawner.spawn({"peer_id": peer_id})
+
 func _on_peer_connected(peer_id: int) -> void:
 	if multiplayer.is_server():
 		_add_network_player(peer_id)
@@ -106,6 +135,17 @@ func _on_peer_connected(peer_id: int) -> void:
 			_place_sports_players()
 			rpc_id(peer_id, "sync_sports_match_start")
 			rpc_id(peer_id, "sync_sports_score", sports_blue_score, sports_red_score)
+		elif active_mode == "race":
+			race_progress[peer_id] = 0
+			var late_player := players_container.get_node_or_null(str(peer_id)) as RushPlayer
+			if late_player != null:
+				late_player.visible = false
+				late_player.set_physics_process(false)
+				late_player.collision_layer = 0
+				late_player.collision_mask = 0
+			_add_network_vehicle(peer_id)
+			_place_race_vehicles()
+			rpc_id(peer_id, "sync_race_match_start")
 		_on_session_status_changed("Player %d joined the LAN session." % peer_id)
 
 func _on_peer_disconnected(peer_id: int) -> void:
@@ -114,6 +154,12 @@ func _on_peer_disconnected(peer_id: int) -> void:
 		player = null
 	if departed != null:
 		departed.queue_free()
+	if vehicles_container != null:
+		var departed_vehicle := vehicles_container.get_node_or_null(str(peer_id))
+		if departed_vehicle != null:
+			departed_vehicle.queue_free()
+	race_progress.erase(peer_id)
+	race_finish_times.erase(peer_id)
 	_on_session_status_changed("Player %d left the session." % peer_id)
 
 func _on_connected_to_server() -> void:
@@ -139,6 +185,11 @@ func _clear_players() -> void:
 	if players_container != null:
 		for child in players_container.get_children():
 			child.queue_free()
+	if vehicles_container != null:
+		for child in vehicles_container.get_children():
+			child.queue_free()
+	race_progress.clear()
+	race_finish_times.clear()
 
 func _build_environment() -> void:
 	var world := WorldEnvironment.new()
