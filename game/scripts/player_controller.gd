@@ -24,17 +24,54 @@ func setup_player(id: int) -> void:
 	apply_appearance()
 
 func apply_appearance() -> void:
-	var visual := get_node_or_null("Visual") as MeshInstance3D
-	if visual == null:
+	var torso := get_node_or_null("Visual/Torso") as MeshInstance3D
+	if torso == null:
 		return
-	var material := StandardMaterial3D.new()
+	var suit_color: Color
 	if NetSession.is_online():
-		material.albedo_color = Color(0.08, 0.42, 0.98) if team_id == 0 else Color(0.96, 0.24, 0.16)
+		suit_color = Color(0.08, 0.42, 0.98) if team_id == 0 else Color(0.96, 0.24, 0.16)
 	else:
 		var cosmetic_id := str(ProfileManager.profile.get("equipped_cosmetic", "rush_blue"))
-		material.albedo_color = ProfileManager.get_cosmetic_color(cosmetic_id)
-	material.roughness = 0.68
-	visual.material_override = material
+		suit_color = ProfileManager.get_cosmetic_color(cosmetic_id)
+
+	var suit_material := StandardMaterial3D.new()
+	suit_material.albedo_color = suit_color
+	suit_material.metallic = 0.12
+	suit_material.roughness = 0.5
+	torso.material_override = suit_material
+
+	var accent := get_node_or_null("Visual/ChestAccent") as MeshInstance3D
+	if accent != null:
+		var accent_material := StandardMaterial3D.new()
+		accent_material.albedo_color = suit_color.lightened(0.28)
+		accent_material.emission_enabled = true
+		accent_material.emission = suit_color * 0.22
+		accent.material_override = accent_material
+
+	var head := get_node_or_null("Visual/Head") as MeshInstance3D
+	if head != null:
+		var head_material := StandardMaterial3D.new()
+		head_material.albedo_color = Color(0.12, 0.18, 0.27)
+		head_material.metallic = 0.2
+		head_material.roughness = 0.42
+		head.material_override = head_material
+
+	var visor := get_node_or_null("Visual/Visor") as MeshInstance3D
+	if visor != null:
+		var visor_material := StandardMaterial3D.new()
+		visor_material.albedo_color = Color(0.08, 0.86, 1.0)
+		visor_material.emission_enabled = true
+		visor_material.emission = Color(0.04, 0.55, 0.8)
+		visor_material.metallic = 0.45
+		visor.material_override = visor_material
+
+	var limb_material := StandardMaterial3D.new()
+	limb_material.albedo_color = Color(0.035, 0.065, 0.11)
+	limb_material.roughness = 0.72
+	for limb_path in ["Visual/LeftArm", "Visual/RightArm", "Visual/LeftLeg", "Visual/RightLeg"]:
+		var limb := get_node_or_null(limb_path) as MeshInstance3D
+		if limb != null:
+			limb.material_override = limb_material
 
 func set_touch_move(value: Vector2) -> void:
 	touch_move = value.limit_length(1.0)
