@@ -9,13 +9,13 @@ The approved target is the complete proposed MVP. Delivery is staged so every ph
 - [x] Record game design, architecture, engine decision, and roadmap.
 - [x] Add Godot project and automated headless validation.
 
-**Evidence:** Godot 4.7.2 import/script parse and a 120-frame headless scene boot pass in GitHub Actions.
+**Evidence:** Godot 4.7.2 import/script parse, a 120-frame headless scene boot, and local ENet RPC round-trip pass in GitHub Actions.
 
 ## Phase 1 — Playable movement slice
 - [x] Godot project boots cleanly in headless CI.
-- [x] Procedural 3D activity blockouts for Rush Arena, Velocity Coast, and Champions Park.
-- [x] Character movement, jump, sprint, and camera.
-- [x] Initial Android touch-control UI implementation.
+- [x] Procedural 3D blockouts for Rush Central, Rush Arena, Velocity Coast, and Champions Park.
+- [x] Character movement, jump, sprint, and team-relative facing.
+- [x] Initial Android touch-control UI implementation and landscape orientation.
 - [x] HUD, timed checkpoint course, and local profile persistence.
 - [ ] Real Android device input, layout, and performance validation.
 
@@ -27,6 +27,7 @@ The approved target is the complete proposed MVP. Delivery is staged so every ph
 - [x] Server-side player movement simulation and input sender validation.
 - [x] Periodic authoritative player state snapshots.
 - [x] Goal Rush server-side kick proximity validation, ball simulation, score replication, and match end conditions (implementation only).
+- [x] Automated local ENet client/server connection and reliable RPC round-trip.
 - [ ] Repeatable two-device LAN test.
 - [ ] 2/4/8/12-client load tests.
 - [ ] Disconnect/rejoin and session recovery validation.
@@ -45,8 +46,8 @@ The approved target is the complete proposed MVP. Delivery is staged so every ph
 **Exit gate:** all three activities are playable end-to-end, tested with real clients, and produce server-validated results.
 
 ## Phase 4 — Hub, profile, and progression
-- [ ] Rush Central hub.
-- [ ] Activity portals and matchmaking/session UI.
+- [x] Rush Central plaza blockout and return-to-hub flow.
+- [ ] Interactive activity portals and production matchmaking/session UI.
 - [x] Local player profile foundation.
 - [x] Local XP and achievement persistence for solo activities.
 - [ ] Server-validated cross-device progression.
