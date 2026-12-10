@@ -1,17 +1,23 @@
 extends Node3D
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player.tscn")
+const VEHICLE_SCENE: PackedScene = preload("res://scenes/vehicle.tscn")
 
 var player: RushPlayer
+var vehicle: RushVehicle
 var players_container: Node3D
 var player_spawner: MultiplayerSpawner
 var address_input: LineEdit
 var name_input: LineEdit
 var profile_label: Label
+var action_button: Button
 var checkpoint_index: int = 0
+var race_checkpoint_index: int = 0
 var elapsed: float = 0.0
 var activity_active: bool = false
+var active_mode: String = ""
 var checkpoint_total: int = 5
+const RACE_CHECKPOINT_TOTAL: int = 4
 
 var hud_label: Label
 var timer_label: Label
@@ -94,7 +100,9 @@ func _on_session_status_changed(message: String) -> void:
 
 func _clear_players() -> void:
 	activity_active = false
+	active_mode = ""
 	player = null
+	vehicle = null
 	if players_container != null:
 		for child in players_container.get_children():
 			child.queue_free()
@@ -132,6 +140,26 @@ func _build_arena() -> void:
 		var z_position := 4.0 - float(i) * 8.0
 		_add_checkpoint(i, Vector3(0, 1.5, z_position))
 
+	_build_race_track()
+
+func _build_race_track() -> void:
+	_add_box("Velocity Coast Ground", Vector3(48, -0.5, -12), Vector3(106, 1, 82), Color(0.07, 0.13, 0.19))
+	_add_visual_box("North Road", Vector3(48, 0.015, 12), Vector3(84, 0.03, 14), Color(0.13, 0.17, 0.22))
+	_add_visual_box("South Road", Vector3(48, 0.015, -36), Vector3(84, 0.03, 14), Color(0.13, 0.17, 0.22))
+	_add_visual_box("West Road", Vector3(10, 0.015, -12), Vector3(14, 0.03, 48), Color(0.13, 0.17, 0.22))
+	_add_visual_box("East Road", Vector3(86, 0.015, -12), Vector3(14, 0.03, 48), Color(0.13, 0.17, 0.22))
+
+	_add_box("Race North Barrier", Vector3(48, 2, 30), Vector3(108, 4, 1), Color(0.08, 0.3, 0.42))
+	_add_box("Race South Barrier", Vector3(48, 2, -54), Vector3(108, 4, 1), Color(0.08, 0.3, 0.42))
+	_add_box("Race West Barrier", Vector3(-6, 2, -12), Vector3(1, 4, 84), Color(0.08, 0.3, 0.42))
+	_add_box("Race East Barrier", Vector3(102, 2, -12), Vector3(1, 4, 84), Color(0.08, 0.3, 0.42))
+
+	_add_visual_box("Start Stripe", Vector3(48, 0.04, 17), Vector3(8, 0.05, 0.7), Color(0.75, 0.94, 1.0))
+	_add_race_checkpoint(0, Vector3(48, 1.5, -2))
+	_add_race_checkpoint(1, Vector3(86, 1.5, -12))
+	_add_race_checkpoint(2, Vector3(48, 1.5, -42))
+	_add_race_checkpoint(3, Vector3(10, 1.5, -12))
+
 func _add_box(box_name: String, box_position: Vector3, box_size: Vector3, tint: Color) -> void:
 	var body := StaticBody3D.new()
 	body.name = box_name
@@ -154,9 +182,22 @@ func _add_box(box_name: String, box_position: Vector3, box_size: Vector3, tint: 
 	body.add_child(collision)
 	add_child(body)
 
+func _add_visual_box(box_name: String, box_position: Vector3, box_size: Vector3, tint: Color) -> void:
+	var mesh_instance := MeshInstance3D.new()
+	mesh_instance.name = box_name
+	mesh_instance.position = box_position
+	var mesh := BoxMesh.new()
+	mesh.size = box_size
+	mesh_instance.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = tint
+	material.roughness = 0.82
+	mesh_instance.material_override = material
+	add_child(mesh_instance)
+
 func _add_checkpoint(index: int, checkpoint_position: Vector3) -> void:
 	var area := Area3D.new()
-	area.name = "Checkpoint_%02d" % index
+	area.name = "ArenaCheckpoint_%02d" % index
 	area.position = checkpoint_position
 
 	var mesh_instance := MeshInstance3D.new()
@@ -177,6 +218,31 @@ func _add_checkpoint(index: int, checkpoint_position: Vector3) -> void:
 	collision.shape = shape
 	area.add_child(collision)
 	area.body_entered.connect(_on_checkpoint_entered.bind(index))
+	add_child(area)
+
+func _add_race_checkpoint(index: int, checkpoint_position: Vector3) -> void:
+	var area := Area3D.new()
+	area.name = "RaceCheckpoint_%02d" % index
+	area.position = checkpoint_position
+
+	var mesh_instance := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radius = 0.82
+	mesh.height = 1.64
+	mesh_instance.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color(1.0, 0.65, 0.12)
+	material.emission_enabled = true
+	material.emission = Color(1.0, 0.34, 0.04)
+	mesh_instance.material_override = material
+	area.add_child(mesh_instance)
+
+	var collision := CollisionShape3D.new()
+	var shape := SphereShape3D.new()
+	shape.radius = 4.5
+	collision.shape = shape
+	area.add_child(collision)
+	area.body_entered.connect(_on_race_checkpoint_entered.bind(index))
 	add_child(area)
 
 func _build_hud() -> void:
@@ -210,7 +276,7 @@ func _build_hud() -> void:
 	_add_ui_button(root, "SAVE NAME", Vector2(1000, 58), Vector2(120, 36), _save_display_name)
 
 	var subtitle := Label.new()
-	subtitle.text = "RUSH ARENA  /  MOVEMENT + LAN NETWORK TEST"
+	subtitle.text = "RUSH CENTRAL  /  PLAYABLE PROTOTYPE"
 	subtitle.position = Vector2(30, 56)
 	subtitle.add_theme_font_size_override("font_size", 13)
 	subtitle.add_theme_color_override("font_color", Color(0.78, 0.86, 0.95))
@@ -229,7 +295,7 @@ func _build_hud() -> void:
 	root.add_child(progress_label)
 
 	hud_label = Label.new()
-	hud_label.text = "Choose PLAY SOLO or host/join a LAN session. Online movement is server-authoritative; course scoring is still local prototype logic."
+	hud_label.text = "PLAY SOLO for local practice, or host/join a LAN session. Racing is currently a solo arcade prototype."
 	hud_label.position = Vector2(30, 148)
 	hud_label.size = Vector2(850, 54)
 	hud_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -238,8 +304,9 @@ func _build_hud() -> void:
 
 	_add_ui_button(root, "PLAY SOLO", Vector2(30, 212), Vector2(145, 46), _start_solo)
 	_add_ui_button(root, "HOST LAN", Vector2(185, 212), Vector2(130, 46), _host_session)
-	_add_ui_button(root, "START RUN", Vector2(325, 212), Vector2(145, 46), _start_run)
-	_add_ui_button(root, "RESET", Vector2(480, 212), Vector2(110, 46), _reset_run)
+	_add_ui_button(root, "ARENA RUN", Vector2(325, 212), Vector2(145, 46), _start_run)
+	_add_ui_button(root, "RUSH RACE", Vector2(480, 212), Vector2(145, 46), _start_race)
+	_add_ui_button(root, "RESET", Vector2(635, 212), Vector2(110, 46), _reset_run)
 
 	address_input = LineEdit.new()
 	address_input.text = "127.0.0.1"
@@ -250,7 +317,7 @@ func _build_hud() -> void:
 	_add_ui_button(root, "JOIN LAN", Vector2(260, 270), Vector2(130, 42), _join_session)
 
 	touch_hint = Label.new()
-	touch_hint.text = "MOVE"
+	touch_hint.text = "MOVE / STEER"
 	touch_hint.position = Vector2(30, 575)
 	touch_hint.add_theme_font_size_override("font_size", 13)
 	root.add_child(touch_hint)
@@ -259,7 +326,7 @@ func _build_hud() -> void:
 	_add_touch_button(root, "◀", Vector2(30, 654), Vector2(54, 54), Vector2(-1, 0))
 	_add_touch_button(root, "▼", Vector2(92, 654), Vector2(54, 54), Vector2(0, 1))
 	_add_touch_button(root, "▶", Vector2(154, 654), Vector2(54, 54), Vector2(1, 0))
-	_add_jump_button(root)
+	_add_action_button(root)
 
 func _add_ui_button(parent: Control, caption: String, button_position: Vector2, button_size: Vector2, action: Callable) -> void:
 	var button := Button.new()
@@ -279,25 +346,32 @@ func _add_touch_button(parent: Control, caption: String, button_position: Vector
 		touch_vector = direction
 		if is_instance_valid(player):
 			player.set_touch_move(touch_vector)
+		if is_instance_valid(vehicle):
+			vehicle.set_touch_input(touch_vector)
 	)
 	button.button_up.connect(func() -> void:
 		touch_vector = Vector2.ZERO
 		if is_instance_valid(player):
 			player.set_touch_move(touch_vector)
+		if is_instance_valid(vehicle):
+			vehicle.set_touch_input(touch_vector)
 	)
 	parent.add_child(button)
 
-func _add_jump_button(parent: Control) -> void:
-	var button := Button.new()
-	button.text = "JUMP"
-	button.position = Vector2(1040, 620)
-	button.size = Vector2(170, 72)
-	button.add_theme_font_size_override("font_size", 20)
-	button.pressed.connect(func() -> void:
-		if is_instance_valid(player):
-			player.request_jump()
-	)
-	parent.add_child(button)
+func _add_action_button(parent: Control) -> void:
+	action_button = Button.new()
+	action_button.text = "JUMP"
+	action_button.position = Vector2(1040, 620)
+	action_button.size = Vector2(170, 72)
+	action_button.add_theme_font_size_override("font_size", 20)
+	action_button.pressed.connect(_on_action_pressed)
+	parent.add_child(action_button)
+
+func _on_action_pressed() -> void:
+	if is_instance_valid(vehicle):
+		vehicle.request_brake()
+	elif is_instance_valid(player):
+		player.request_jump()
 
 func _refresh_profile() -> void:
 	if profile_label != null:
@@ -319,7 +393,8 @@ func _start_solo() -> void:
 	players_container.add_child(solo_player)
 	player = solo_player
 	player.position = Vector3(0, 0.2, 10)
-	_on_session_status_changed("Solo practice ready. Use WASD/arrows or touch controls; SPACE/JUMP to jump.")
+	action_button.text = "JUMP"
+	_on_session_status_changed("Solo practice ready. WASD/arrows or touch controls; SPACE/JUMP to jump.")
 
 func _host_session() -> void:
 	NetSession.leave()
@@ -327,6 +402,7 @@ func _host_session() -> void:
 	await get_tree().process_frame
 	if NetSession.host():
 		_add_network_player(1)
+		action_button.text = "JUMP"
 
 func _join_session() -> void:
 	NetSession.leave()
@@ -338,29 +414,62 @@ func _start_run() -> void:
 	if not is_instance_valid(player):
 		_on_session_status_changed("Start solo practice or connect to a LAN host first.")
 		return
-	checkpoint_index = 0
-	elapsed = 0.0
-	activity_active = true
-	if NetSession.is_online():
-		hud_label.text = "NETWORK MOVEMENT TEST — movement is server-authoritative; checkpoint scoring remains local-only in this prototype."
-	else:
-		hud_label.text = "RUN ACTIVE — follow the glowing checkpoints. WASD/arrows or touch controls; SPACE/JUMP."
-	_update_progress()
-
-func _reset_run() -> void:
-	if not is_instance_valid(player):
+	if is_instance_valid(vehicle):
+		_on_session_status_changed("Return to the hub with PLAY SOLO before changing activities.")
 		return
 	checkpoint_index = 0
 	elapsed = 0.0
+	active_mode = "arena"
+	activity_active = true
+	action_button.text = "JUMP"
+	hud_label.text = "RUSH ARENA — reach all five glowing checkpoints in order."
+	_update_progress()
+
+func _start_race() -> void:
+	if NetSession.is_online():
+		_on_session_status_changed("The vehicle race is currently a solo prototype. Select PLAY SOLO to leave the LAN session first.")
+		return
+	_clear_players()
+	await get_tree().process_frame
+	var new_vehicle := VEHICLE_SCENE.instantiate() as RushVehicle
+	new_vehicle.name = "solo_vehicle"
+	players_container.add_child(new_vehicle)
+	vehicle = new_vehicle
+	vehicle.position = Vector3(48, 0.05, 17)
+	race_checkpoint_index = 0
+	elapsed = 0.0
+	active_mode = "race"
+	activity_active = true
+	action_button.text = "BRAKE"
+	hud_label.text = "RUSH RACING — drive through the four glowing gates in order, then finish the lap."
+	_update_progress()
+
+func _reset_run() -> void:
+	if is_instance_valid(vehicle):
+		vehicle.position = Vector3(48, 0.05, 17)
+		vehicle.rotation = Vector3.ZERO
+		vehicle.velocity = Vector3.ZERO
+		vehicle.current_speed = 0.0
+		race_checkpoint_index = 0
+		elapsed = 0.0
+		activity_active = false
+		hud_label.text = "Race reset. Press RUSH RACE to start a new lap."
+		timer_label.text = "TIME  00:00.0"
+		_update_progress()
+		return
+	if is_instance_valid(player):
+		player.position = Vector3(0, 0.2, 10)
+		player.velocity = Vector3.ZERO
+	checkpoint_index = 0
+	elapsed = 0.0
 	activity_active = false
-	player.position = Vector3(0, 0.2, 10)
-	player.velocity = Vector3.ZERO
+	active_mode = ""
 	timer_label.text = "TIME  00:00.0"
-	hud_label.text = "Practice reset. Start another run when ready."
+	hud_label.text = "Practice reset. Choose an activity when ready."
 	_update_progress()
 
 func _on_checkpoint_entered(body: Node3D, index: int) -> void:
-	if body != player or not activity_active:
+	if body != player or not activity_active or active_mode != "arena":
 		return
 	if index != checkpoint_index:
 		return
@@ -368,13 +477,29 @@ func _on_checkpoint_entered(body: Node3D, index: int) -> void:
 	_update_progress()
 	if checkpoint_index >= checkpoint_total:
 		activity_active = false
-		hud_label.text = "COURSE COMPLETE — %s seconds. Press RESET to run again." % _format_time(elapsed)
+		hud_label.text = "ARENA COURSE COMPLETE — %s seconds." % _format_time(elapsed)
 		if not NetSession.is_online():
 			ProfileManager.award_xp(100)
 			ProfileManager.unlock_achievement("first_course_complete")
 
+func _on_race_checkpoint_entered(body: Node3D, index: int) -> void:
+	if body != vehicle or not activity_active or active_mode != "race":
+		return
+	if index != race_checkpoint_index:
+		return
+	race_checkpoint_index += 1
+	_update_progress()
+	if race_checkpoint_index >= RACE_CHECKPOINT_TOTAL:
+		activity_active = false
+		hud_label.text = "VELOCITY COAST LAP COMPLETE — %s seconds." % _format_time(elapsed)
+		ProfileManager.award_xp(150)
+		ProfileManager.unlock_achievement("first_race_complete")
+
 func _update_progress() -> void:
-	progress_label.text = "CHECKPOINTS  %d / %d" % [checkpoint_index, checkpoint_total]
+	if active_mode == "race":
+		progress_label.text = "RACE GATES  %d / %d" % [race_checkpoint_index, RACE_CHECKPOINT_TOTAL]
+	else:
+		progress_label.text = "CHECKPOINTS  %d / %d" % [checkpoint_index, checkpoint_total]
 
 func _format_time(value: float) -> String:
 	var whole_seconds: int = int(value)
