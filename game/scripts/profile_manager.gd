@@ -3,7 +3,6 @@ extends Node
 signal profile_changed
 
 const PROFILE_PATH: String = "user://ace_rushverse_profile.json"
-const STARTER_COSMETICS: Array[String] = ["rush_blue", "mint_wave", "violet_flash"]
 
 var profile: Dictionary = {
 	"display_name": "Rusher",
@@ -80,10 +79,11 @@ func equip_cosmetic(cosmetic_id: String) -> bool:
 	return save_profile()
 
 func get_profile_summary() -> String:
+	var achievements: Array = profile.get("achievements", [])
 	return "%s  |  %d XP  |  %d achievements" % [
 		str(profile.get("display_name", "Rusher")),
 		int(profile.get("xp", 0)),
-		(profile.get("achievements", []) as Array).size()
+		achievements.size()
 	]
 
 func _string_array(value: Variant) -> Array[String]:
