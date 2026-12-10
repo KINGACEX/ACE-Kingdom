@@ -100,6 +100,10 @@ func _add_network_player(peer_id: int) -> void:
 func _on_peer_connected(peer_id: int) -> void:
 	if multiplayer.is_server():
 		_add_network_player(peer_id)
+		if active_mode == "sports":
+			_place_sports_players()
+			rpc_id(peer_id, "sync_sports_match_start")
+			rpc_id(peer_id, "sync_sports_score", sports_blue_score, sports_red_score)
 		_on_session_status_changed("Player %d joined the LAN session." % peer_id)
 
 func _on_peer_disconnected(peer_id: int) -> void:
@@ -499,6 +503,8 @@ func _start_run() -> void:
 		return
 	checkpoint_index = 0
 	elapsed = 0.0
+	player.position = Vector3(0, 0.2, 10)
+	player.velocity = Vector3.ZERO
 	active_mode = "arena"
 	activity_active = true
 	action_button.text = "JUMP"
@@ -707,7 +713,7 @@ func _reset_run() -> void:
 		timer_label.text = "TIME  00:00.0"
 		hud_label.text = "Goal Rush reset. Press GOAL RUSH to begin again."
 		if NetSession.is_online():
-			rpc("sync_sports_score", 0, 0)
+			rpc("sync_sports_end", 0, 0)
 		return
 	if is_instance_valid(player):
 		player.position = Vector3(0, 0.2, 10)
