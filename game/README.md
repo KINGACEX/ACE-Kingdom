@@ -4,12 +4,12 @@
 
 The current build contains a Rush Central hub blockout and three activity prototypes:
 
-- **Rush Central:** central plaza, decorative activity gates, and return-to-hub flow.
+- **Rush Central:** central plaza, three interactive activity gates, and return-to-hub flow.
 - **Rush Arena:** timed five-checkpoint obstacle course.
 - **Rush Racing:** solo arcade vehicle circuit.
 - **Rush Sports / Goal Rush:** Blue-versus-Red team ball match, designed for LAN sessions.
 
-These are early gameplay slices, not the complete multiplayer MVP. The portal frames are visual navigation markers; the activity buttons currently start the activities.
+These are early gameplay slices, not the complete multiplayer MVP. Walking through a hub gate starts its activity; the menu buttons provide an alternate way to launch activities.
 
 ## Requirements
 
