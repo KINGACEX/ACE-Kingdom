@@ -51,8 +51,9 @@ The approved target is the complete proposed MVP. Delivery is staged so every ph
 - [ ] Production matchmaking/session UI.
 - [x] Local player profile foundation.
 - [x] Local XP and achievement persistence for solo activities.
+- [x] Free local outfit selection and XP-based unlocks.
 - [ ] Server-validated cross-device progression.
-- [ ] Cosmetic selection and persistence interface.
+- [ ] Cosmetic inventory synchronization.
 
 **Exit gate:** a player can move between hub and activities and see securely persisted progress.
 
