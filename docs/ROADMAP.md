@@ -47,7 +47,8 @@ The approved target is the complete proposed MVP. Delivery is staged so every ph
 
 ## Phase 4 — Hub, profile, and progression
 - [x] Rush Central plaza blockout and return-to-hub flow.
-- [ ] Interactive activity portals and production matchmaking/session UI.
+- [x] Interactive activity gates for Rush Arena, Rush Racing, and Goal Rush.
+- [ ] Production matchmaking/session UI.
 - [x] Local player profile foundation.
 - [x] Local XP and achievement persistence for solo activities.
 - [ ] Server-validated cross-device progression.
