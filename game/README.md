@@ -43,7 +43,7 @@ Use only a network you own or have permission to test. This is a local developme
 
 ## Current limitations
 
-- Multiplayer code passes Godot headless import and scene-boot checks, but two-device LAN behavior has not yet been independently verified.
+- Multiplayer code passes Godot headless import and scene-boot checks, plus a separate local ENet RPC round-trip test. Two-device LAN behavior has not yet been independently verified.
 - Rush Racing is solo-only; vehicle replication and multiplayer race scoring remain outstanding.
 - Rush Arena checkpoint scoring is local prototype logic, not server-authoritative.
 - Goal Rush has server-authoritative ball movement and scoring in code; multi-device match validation remains outstanding.
@@ -51,5 +51,7 @@ Use only a network you own or have permission to test. This is a local developme
 - Temporary primitive geometry and capsule character; no final character art, animation set, or production environment art.
 - No cross-device profile service, public matchmaking, dedicated server deployment, or moderation backend.
 - Touch layout is an initial implementation and still requires real-device testing.
+
+See [the full test plan](../docs/TEST_PLAN.md) for automated checks, solo activity checks, LAN test procedures, and Android validation requirements.
 
 Do not treat these limitations as MVP completion. Follow the repository roadmap and update this file as verified features are added.
