@@ -85,7 +85,11 @@ func _physics_process(delta: float) -> void:
 
 	if networked and not multiplayer.is_server():
 		if is_local_player:
-			rpc_id(1, "submit_input", _read_move_input(), _read_jump_input(), Input.is_key_pressed(KEY_SHIFT))
+			server_move_input = _read_move_input()
+			server_jump_requested = _read_jump_input()
+			server_sprint = Input.is_key_pressed(KEY_SHIFT)
+			rpc_id(1, "submit_input", server_move_input, server_jump_requested, server_sprint)
+			_simulate_authoritative_movement(delta)
 		return
 
 	if networked:
@@ -155,5 +159,12 @@ func submit_input(move_input: Vector2, wants_jump: bool, wants_sprint: bool) -> 
 func receive_state(server_position: Vector3, server_velocity: Vector3) -> void:
 	if multiplayer.is_server():
 		return
-	global_position = global_position.lerp(server_position, 0.65)
+	if player_id == multiplayer.get_unique_id():
+		var correction := server_position - global_position
+		if correction.length() > 2.0:
+			global_position = server_position
+		else:
+			global_position = global_position.lerp(server_position, 0.22)
+	else:
+		global_position = global_position.lerp(server_position, 0.65)
 	velocity = server_velocity
