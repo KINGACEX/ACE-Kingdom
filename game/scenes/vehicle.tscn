@@ -1,0 +1,61 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicle_controller.gd" id="1_vehicle"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_body"]
+size = Vector3(1.9, 0.65, 3.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cabin"]
+size = Vector3(1.35, 0.62, 1.55
+
+[sub_resource type="BoxShape3D" id="BoxShape_vehicle"]
+size = Vector3(1.9, 1.35, 3.4)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_wheel"]
+top_radius = 0.38
+bottom_radius = 0.38
+height = 0.24
+radial_segments = 16
+
+[node name="RushVehicle" type="CharacterBody3D"]
+script = ExtResource("1_vehicle")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.8, 0)
+mesh = SubResource("BoxMesh_body")
+
+[node name="Cabin" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.35, -0.15)
+mesh = SubResource("BoxMesh_cabin")
+
+[node name="WheelFrontLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-0.98, 0.42, -1.05)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("CylinderMesh_wheel")
+
+[node name="WheelFrontRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.98, 0.42, -1.05)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("CylinderMesh_wheel")
+
+[node name="WheelRearLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-0.98, 0.42, 1.05)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("CylinderMesh_wheel")
+
+[node name="WheelRearRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.98, 0.42, 1.05)
+rotation = Vector3(0, 0, 1.5708)
+mesh = SubResource("CylinderMesh_wheel")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.7, 0)
+shape = SubResource("BoxShape_vehicle")
+
+[node name="CameraPivot" type="Node3D" parent="."]
+position = Vector3(0, 1.5, 0)
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot"]
+position = Vector3(0, 4.2, 9.0)
+rotation = Vector3(-0.30, 0, 0)
+current = true
