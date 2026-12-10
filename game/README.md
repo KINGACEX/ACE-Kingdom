@@ -2,13 +2,14 @@
 
 ## Current slices
 
-The current build contains three activity prototypes:
+The current build contains a Rush Central hub blockout and three activity prototypes:
 
+- **Rush Central:** central plaza, decorative activity gates, and return-to-hub flow.
 - **Rush Arena:** timed five-checkpoint obstacle course.
 - **Rush Racing:** solo arcade vehicle circuit.
 - **Rush Sports / Goal Rush:** Blue-versus-Red team ball match, designed for LAN sessions.
 
-These are early gameplay slices, not the complete multiplayer MVP.
+These are early gameplay slices, not the complete multiplayer MVP. The portal frames are visual navigation markers; the activity buttons currently start the activities.
 
 ## Requirements
 
@@ -22,12 +23,13 @@ These are early gameplay slices, not the complete multiplayer MVP.
 - **Space:** jump in Rush Arena; brake in Rush Racing.
 - **Shift:** sprint on foot.
 - **Touch UI:** directional controls plus a context action button (JUMP / BRAKE / KICK).
-- **PLAY SOLO:** enter local practice.
+- **PLAY SOLO:** enter Rush Central practice.
 - **HOST LAN:** host a local network session on UDP port 24560.
 - **JOIN LAN:** enter the host device's LAN IP address and connect.
-- **ARENA RUN:** start the checkpoint course.
+- **ARENA RUN:** start the solo checkpoint course.
 - **RUSH RACE:** start the solo vehicle circuit.
 - **GOAL RUSH:** start the Blue-versus-Red team match.
+- **HUB:** return to Rush Central without leaving an active LAN session.
 - **RESET:** reset the active practice or match (host controls online match reset).
 
 ## LAN test notes
@@ -45,7 +47,7 @@ Use only a network you own or have permission to test. This is a local developme
 
 - Multiplayer code passes Godot headless import and scene-boot checks, plus a separate local ENet RPC round-trip test. Two-device LAN behavior has not yet been independently verified.
 - Rush Racing is solo-only; vehicle replication and multiplayer race scoring remain outstanding.
-- Rush Arena checkpoint scoring is local prototype logic, not server-authoritative.
+- Rush Arena checkpoint scoring is solo-only and not server-authoritative.
 - Goal Rush has server-authoritative ball movement and scoring in code; multi-device match validation remains outstanding.
 - The 8–12 player target is not yet load-tested.
 - Temporary primitive geometry and capsule character; no final character art, animation set, or production environment art.
