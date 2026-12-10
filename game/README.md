@@ -1,8 +1,14 @@
 # ACE RUSHVERSE — Game Prototype
 
-## Current slice
+## Current slices
 
-The current build contains a procedural 3D obstacle-course blockout, playable character movement, touch-control UI, and an initial LAN networking test path. It is not yet the complete multiplayer MVP.
+The current build contains three activity prototypes:
+
+- **Rush Arena:** timed five-checkpoint obstacle course.
+- **Rush Racing:** solo arcade vehicle circuit.
+- **Rush Sports / Goal Rush:** Blue-versus-Red team ball match, designed for LAN sessions.
+
+These are early gameplay slices, not the complete multiplayer MVP.
 
 ## Requirements
 
@@ -12,15 +18,17 @@ The current build contains a procedural 3D obstacle-course blockout, playable ch
 
 ## Controls
 
-- **WASD / Arrow keys:** move.
-- **Space:** jump.
-- **Shift:** sprint.
-- **Touch UI:** directional controls and JUMP button.
+- **WASD / Arrow keys:** move or steer.
+- **Space:** jump in Rush Arena; brake in Rush Racing.
+- **Shift:** sprint on foot.
+- **Touch UI:** directional controls plus a context action button (JUMP / BRAKE / KICK).
 - **PLAY SOLO:** enter local practice.
 - **HOST LAN:** host a local network session on UDP port 24560.
 - **JOIN LAN:** enter the host device's LAN IP address and connect.
-- **START RUN:** begin the local checkpoint timer.
-- **RESET:** return to the start.
+- **ARENA RUN:** start the checkpoint course.
+- **RUSH RACE:** start the solo vehicle circuit.
+- **GOAL RUSH:** start the Blue-versus-Red team match.
+- **RESET:** reset the active practice or match (host controls online match reset).
 
 ## LAN test notes
 
@@ -28,18 +36,20 @@ The current build contains a procedural 3D obstacle-course blockout, playable ch
 2. Run the game on the host device and select **HOST LAN**.
 3. On the second device, enter the host device's LAN IP address and select **JOIN LAN**.
 4. The current prototype uses ENet over UDP port 24560.
-5. The host simulates player movement; clients submit input and receive position/velocity snapshots.
+5. The host simulates player movement and the Goal Rush ball; clients submit input and receive state/score updates.
+6. Blue and Red teams are assigned by player ID parity.
 
 Use only a network you own or have permission to test. This is a local development feature, not a public matchmaking service.
 
 ## Current limitations
 
-- Multiplayer code has passed project import and scene-boot checks, but two-device LAN behavior has not yet been independently verified.
-- Checkpoint timer/scoring remains local prototype logic and is not yet server-authoritative.
-- No dedicated server deployment or public matchmaking.
-- Temporary primitive geometry and capsule character.
-- One obstacle course; vehicle racing and team sports are not implemented yet.
-- No profile persistence, progression backend, or public social features.
+- Multiplayer code passes Godot headless import and scene-boot checks, but two-device LAN behavior has not yet been independently verified.
+- Rush Racing is solo-only; vehicle replication and multiplayer race scoring remain outstanding.
+- Rush Arena checkpoint scoring is local prototype logic, not server-authoritative.
+- Goal Rush has server-authoritative ball movement and scoring in code; multi-device match validation remains outstanding.
+- The 8–12 player target is not yet load-tested.
+- Temporary primitive geometry and capsule character; no final character art, animation set, or production environment art.
+- No cross-device profile service, public matchmaking, dedicated server deployment, or moderation backend.
 - Touch layout is an initial implementation and still requires real-device testing.
 
 Do not treat these limitations as MVP completion. Follow the repository roadmap and update this file as verified features are added.
