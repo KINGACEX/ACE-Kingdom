@@ -84,7 +84,6 @@ func _add_checkpoint(index: int, checkpoint_position: Vector3) -> void:
 	var area := Area3D.new()
 	area.name = "Checkpoint_%02d" % index
 	area.position = checkpoint_position
-	area.set_meta("checkpoint_index", index)
 
 	var mesh_instance := MeshInstance3D.new()
 	var mesh := SphereMesh.new()
@@ -235,8 +234,8 @@ func _update_progress() -> void:
 	progress_label.text = "CHECKPOINTS  %d / %d" % [checkpoint_index, checkpoint_total]
 
 func _format_time(value: float) -> String:
-	var whole_seconds := int(value)
-	var minutes := whole_seconds / 60
-	var seconds := whole_seconds % 60
-	var tenths := int((value - float(whole_seconds)) * 10.0)
+	var whole_seconds: int = int(value)
+	var minutes: int = floori(float(whole_seconds) / 60.0)
+	var seconds: int = whole_seconds % 60
+	var tenths: int = int((value - float(whole_seconds)) * 10.0)
 	return "%02d:%02d.%d" % [minutes, seconds, tenths]
