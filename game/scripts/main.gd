@@ -3,6 +3,9 @@ extends Node3D
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player.tscn")
 
 var player: RushPlayer
+var players_container: Node3D
+var player_spawner: MultiplayerSpawner
+var address_input: LineEdit
 var checkpoint_index: int = 0
 var elapsed: float = 0.0
 var activity_active: bool = false
@@ -17,13 +20,80 @@ var touch_vector: Vector2 = Vector2.ZERO
 func _ready() -> void:
 	_build_environment()
 	_build_arena()
-	_spawn_player()
+	_setup_multiplayer()
 	_build_hud()
 
 func _process(delta: float) -> void:
 	if activity_active:
 		elapsed += delta
 		timer_label.text = "TIME  " + _format_time(elapsed)
+
+func _setup_multiplayer() -> void:
+	players_container = Node3D.new()
+	players_container.name = "Players"
+	add_child(players_container)
+
+	player_spawner = MultiplayerSpawner.new()
+	player_spawner.name = "PlayerSpawner"
+	player_spawner.spawn_path = NodePath("../Players")
+	player_spawner.spawn_function = _spawn_network_player
+	add_child(player_spawner)
+
+	multiplayer.peer_connected.connect(_on_peer_connected)
+	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	multiplayer.connected_to_server.connect(_on_connected_to_server)
+	multiplayer.connection_failed.connect(_on_connection_failed)
+	multiplayer.server_disconnected.connect(_on_server_disconnected)
+	NetSession.session_status_changed.connect(_on_session_status_changed)
+
+func _spawn_network_player(data: Variant) -> Node:
+	var peer_id: int = int(data.get("peer_id", 1))
+	var spawned_player := PLAYER_SCENE.instantiate() as RushPlayer
+	spawned_player.name = str(peer_id)
+	spawned_player.setup_player(peer_id)
+	if peer_id == multiplayer.get_unique_id():
+		player = spawned_player
+	return spawned_player
+
+func _add_network_player(peer_id: int) -> void:
+	if players_container.has_node(str(peer_id)):
+		return
+	player_spawner.spawn({"peer_id": peer_id})
+
+func _on_peer_connected(peer_id: int) -> void:
+	if multiplayer.is_server():
+		_add_network_player(peer_id)
+		_on_session_status_changed("Player %d joined the LAN session." % peer_id)
+
+func _on_peer_disconnected(peer_id: int) -> void:
+	var departed := players_container.get_node_or_null(str(peer_id))
+	if departed == player:
+		player = null
+	if departed != null:
+		departed.queue_free()
+	_on_session_status_changed("Player %d left the session." % peer_id)
+
+func _on_connected_to_server() -> void:
+	_on_session_status_changed("Connected. Your character is being added to the session.")
+
+func _on_connection_failed() -> void:
+	NetSession.leave()
+	_on_session_status_changed("Connection failed. Check the host IP and ensure both devices are on the same network.")
+
+func _on_server_disconnected() -> void:
+	_clear_players()
+	_on_session_status_changed("The host closed the session.")
+
+func _on_session_status_changed(message: String) -> void:
+	if hud_label != null:
+		hud_label.text = message
+
+func _clear_players() -> void:
+	activity_active = false
+	player = null
+	if players_container != null:
+		for child in players_container.get_children():
+			child.queue_free()
 
 func _build_environment() -> void:
 	var world := WorldEnvironment.new()
@@ -105,11 +175,6 @@ func _add_checkpoint(index: int, checkpoint_position: Vector3) -> void:
 	area.body_entered.connect(_on_checkpoint_entered.bind(index))
 	add_child(area)
 
-func _spawn_player() -> void:
-	player = PLAYER_SCENE.instantiate() as RushPlayer
-	player.position = Vector3(0, 0.2, 10)
-	add_child(player)
-
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -121,39 +186,50 @@ func _build_hud() -> void:
 
 	var title := Label.new()
 	title.text = "ACE RUSHVERSE"
-	title.position = Vector2(28, 22)
+	title.position = Vector2(28, 18)
 	title.add_theme_font_size_override("font_size", 30)
 	title.add_theme_color_override("font_color", Color(0.55, 0.95, 1.0))
 	root.add_child(title)
 
 	var subtitle := Label.new()
-	subtitle.text = "RUSH ARENA  /  PLAYABLE MOVEMENT SLICE"
-	subtitle.position = Vector2(30, 61)
+	subtitle.text = "RUSH ARENA  /  MOVEMENT + LAN NETWORK TEST"
+	subtitle.position = Vector2(30, 56)
 	subtitle.add_theme_font_size_override("font_size", 13)
 	subtitle.add_theme_color_override("font_color", Color(0.78, 0.86, 0.95))
 	root.add_child(subtitle)
 
 	timer_label = Label.new()
 	timer_label.text = "TIME  00:00.0"
-	timer_label.position = Vector2(30, 94)
+	timer_label.position = Vector2(30, 88)
 	timer_label.add_theme_font_size_override("font_size", 20)
 	root.add_child(timer_label)
 
 	progress_label = Label.new()
 	progress_label.text = "CHECKPOINTS  0 / %d" % checkpoint_total
-	progress_label.position = Vector2(30, 124)
+	progress_label.position = Vector2(30, 116)
 	progress_label.add_theme_font_size_override("font_size", 16)
 	root.add_child(progress_label)
 
 	hud_label = Label.new()
-	hud_label.text = "Press START RUN. Reach each glowing checkpoint in order."
-	hud_label.position = Vector2(30, 158)
-	hud_label.size = Vector2(650, 42)
-	hud_label.add_theme_font_size_override("font_size", 15)
+	hud_label.text = "Choose PLAY SOLO or host/join a LAN session. Online movement is server-authoritative; course scoring is still local prototype logic."
+	hud_label.position = Vector2(30, 148)
+	hud_label.size = Vector2(850, 54)
+	hud_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hud_label.add_theme_font_size_override("font_size", 14)
 	root.add_child(hud_label)
 
-	_add_ui_button(root, "START RUN", Vector2(30, 218), Vector2(150, 48), _start_run)
-	_add_ui_button(root, "RESET", Vector2(190, 218), Vector2(120, 48), _reset_run)
+	_add_ui_button(root, "PLAY SOLO", Vector2(30, 212), Vector2(145, 46), _start_solo)
+	_add_ui_button(root, "HOST LAN", Vector2(185, 212), Vector2(130, 46), _host_session)
+	_add_ui_button(root, "START RUN", Vector2(325, 212), Vector2(145, 46), _start_run)
+	_add_ui_button(root, "RESET", Vector2(480, 212), Vector2(110, 46), _reset_run)
+
+	address_input = LineEdit.new()
+	address_input.text = "127.0.0.1"
+	address_input.placeholder_text = "Host LAN IP address"
+	address_input.position = Vector2(30, 270)
+	address_input.size = Vector2(220, 42)
+	root.add_child(address_input)
+	_add_ui_button(root, "JOIN LAN", Vector2(260, 270), Vector2(130, 42), _join_session)
 
 	touch_hint = Label.new()
 	touch_hint.text = "MOVE"
@@ -183,11 +259,13 @@ func _add_touch_button(parent: Control, caption: String, button_position: Vector
 	button.add_theme_font_size_override("font_size", 20)
 	button.button_down.connect(func() -> void:
 		touch_vector = direction
-		player.set_touch_move(touch_vector)
+		if is_instance_valid(player):
+			player.set_touch_move(touch_vector)
 	)
 	button.button_up.connect(func() -> void:
 		touch_vector = Vector2.ZERO
-		player.set_touch_move(touch_vector)
+		if is_instance_valid(player):
+			player.set_touch_move(touch_vector)
 	)
 	parent.add_child(button)
 
@@ -198,25 +276,59 @@ func _add_jump_button(parent: Control) -> void:
 	button.size = Vector2(170, 72)
 	button.add_theme_font_size_override("font_size", 20)
 	button.pressed.connect(func() -> void:
-		player.request_jump()
+		if is_instance_valid(player):
+			player.request_jump()
 	)
 	parent.add_child(button)
 
+func _start_solo() -> void:
+	NetSession.leave()
+	_clear_players()
+	await get_tree().process_frame
+	var solo_player := PLAYER_SCENE.instantiate() as RushPlayer
+	solo_player.name = "solo"
+	solo_player.setup_player(1)
+	players_container.add_child(solo_player)
+	player = solo_player
+	player.position = Vector3(0, 0.2, 10)
+	_on_session_status_changed("Solo practice ready. Use WASD/arrows or touch controls; SPACE/JUMP to jump.")
+
+func _host_session() -> void:
+	NetSession.leave()
+	_clear_players()
+	await get_tree().process_frame
+	if NetSession.host():
+		_add_network_player(1)
+
+func _join_session() -> void:
+	NetSession.leave()
+	_clear_players()
+	await get_tree().process_frame
+	NetSession.join(address_input.text)
+
 func _start_run() -> void:
+	if not is_instance_valid(player):
+		_on_session_status_changed("Start solo practice or connect to a LAN host first.")
+		return
 	checkpoint_index = 0
 	elapsed = 0.0
 	activity_active = true
-	hud_label.text = "RUN ACTIVE — follow the glowing checkpoints. WASD / arrows or touch controls; SPACE / JUMP."
+	if NetSession.is_online():
+		hud_label.text = "NETWORK MOVEMENT TEST — movement is server-authoritative; checkpoint scoring remains local-only in this prototype."
+	else:
+		hud_label.text = "RUN ACTIVE — follow the glowing checkpoints. WASD/arrows or touch controls; SPACE/JUMP."
 	_update_progress()
 
 func _reset_run() -> void:
+	if not is_instance_valid(player):
+		return
 	checkpoint_index = 0
 	elapsed = 0.0
 	activity_active = false
 	player.position = Vector3(0, 0.2, 10)
 	player.velocity = Vector3.ZERO
 	timer_label.text = "TIME  00:00.0"
-	hud_label.text = "Press START RUN. Reach each glowing checkpoint in order."
+	hud_label.text = "Practice reset. Start another run when ready."
 	_update_progress()
 
 func _on_checkpoint_entered(body: Node3D, index: int) -> void:
