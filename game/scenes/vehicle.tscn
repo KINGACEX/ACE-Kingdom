@@ -56,6 +56,6 @@ shape = SubResource("BoxShape_vehicle")
 position = Vector3(0, 1.5, 0)
 
 [node name="Camera3D" type="Camera3D" parent="CameraPivot"]
-position = Vector3(0, 4.2, 9.0)
-rotation = Vector3(-0.30, 0, 0)
+position = Vector3(0, 2.5, 9.0)
+rotation = Vector3(-0.35, 0, 0)
 current = true
