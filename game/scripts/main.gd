@@ -701,22 +701,120 @@ func _start_run() -> void:
 
 func _start_race() -> void:
 	if NetSession.is_online():
-		_on_session_status_changed("The vehicle race is currently a solo prototype. Select PLAY SOLO to leave the LAN session first.")
+		if active_mode == "sports":
+			_on_session_status_changed("Return to Rush Central before switching from Goal Rush.")
+			return
+		if multiplayer.is_server():
+			_begin_race_match()
+			rpc("sync_race_match_start")
+		else:
+			rpc_id(1, "request_start_race_match")
+			_on_session_status_changed("Requesting the host to start the hover-pod circuit.")
 		return
 	_clear_players()
 	await get_tree().process_frame
-	var new_vehicle := VEHICLE_SCENE.instantiate() as RushVehicle
-	new_vehicle.name = "solo_vehicle"
-	players_container.add_child(new_vehicle)
+	var new_vehicle := VEHICLE_SCENE.instantiate() as RushHoverPod
+	new_vehicle.name = "solo_hover_pod"
+	new_vehicle.setup_vehicle(1)
+	vehicles_container.add_child(new_vehicle)
 	vehicle = new_vehicle
-	vehicle.position = Vector3(48, 0.05, 17)
+	vehicle.position = Vector3(48, 0.9, 17)
+	race_progress.clear()
+	race_progress[1] = 0
+	race_finish_times.clear()
 	race_checkpoint_index = 0
 	elapsed = 0.0
 	active_mode = "race"
 	activity_active = true
 	action_button.text = "BRAKE"
-	hud_label.text = "RUSH RACING — pass four route gates and return to the start line to finish the circuit."
+	hud_label.text = "RUSH RACING — guide your hover pod through five energy gates and return to the start beacon."
 	_update_progress()
+
+func _begin_race_match() -> void:
+	active_mode = "race"
+	activity_active = true
+	elapsed = 0.0
+	race_progress.clear()
+	race_finish_times.clear()
+	for child in players_container.get_children():
+		var race_player := child as RushPlayer
+		if race_player == null:
+			continue
+		race_player.visible = false
+		race_player.set_physics_process(false)
+		race_player.collision_layer = 0
+		race_player.collision_mask = 0
+		race_progress[race_player.player_id] = 0
+		_add_network_vehicle(race_player.player_id)
+	_place_race_vehicles()
+	action_button.text = "BRAKE"
+	progress_label.text = "RACE GATES  0 / %d" % RACE_CHECKPOINT_TOTAL
+	hud_label.text = "RUSH RACING — network hover-pod circuit started. Pass the five energy gates in order."
+
+func _place_race_vehicles() -> void:
+	for child in vehicles_container.get_children():
+		var pod := child as RushHoverPod
+		if pod == null:
+			continue
+		var slot := maxi(0, pod.player_id - 1)
+		var lane_x := 48.0 + float((slot % 3) - 1) * 2.5
+		var row_z := 17.0 + float(slot / 3) * 3.2
+		pod.global_position = Vector3(lane_x, 0.9, row_z)
+		pod.rotation = Vector3.ZERO
+		pod.velocity = Vector3.ZERO
+		pod.current_speed = 0.0
+
+@rpc("any_peer", "reliable")
+func request_start_race_match() -> void:
+	if not multiplayer.is_server():
+		return
+	if active_mode == "sports":
+		return
+	_begin_race_match()
+	rpc("sync_race_match_start")
+
+@rpc("authority", "reliable")
+func sync_race_match_start() -> void:
+	active_mode = "race"
+	activity_active = true
+	elapsed = 0.0
+	race_finish_times.clear()
+	for child in players_container.get_children():
+		var race_player := child as RushPlayer
+		if race_player != null:
+			race_player.visible = false
+			race_player.set_physics_process(false)
+			race_player.collision_layer = 0
+			race_player.collision_mask = 0
+	action_button.text = "BRAKE"
+	progress_label.text = "RACE GATES  0 / %d" % RACE_CHECKPOINT_TOTAL
+	hud_label.text = "RUSH RACING — network hover-pod circuit started. Pass the five energy gates in order."
+
+@rpc("authority", "reliable")
+func sync_race_progress(peer_id: int, checkpoint_count: int) -> void:
+	race_progress[peer_id] = checkpoint_count
+	if peer_id == multiplayer.get_unique_id():
+		race_checkpoint_index = checkpoint_count
+		progress_label.text = "RACE GATES  %d / %d" % [checkpoint_count, RACE_CHECKPOINT_TOTAL]
+
+@rpc("authority", "reliable")
+func sync_race_end(winner_id: int, winning_time: float) -> void:
+	activity_active = false
+	if winner_id == 0:
+		hud_label.text = "CIRCUIT TIME LIMIT — match ended."
+	else:
+		hud_label.text = "HOVER-POD CIRCUIT COMPLETE — PLAYER %d WINS IN %s." % [winner_id, _format_time(winning_time)]
+
+@rpc("authority", "reliable")
+func sync_race_reset() -> void:
+	activity_active = false
+	elapsed = 0.0
+	race_finish_times.clear()
+	race_checkpoint_index = 0
+	race_progress[multiplayer.get_unique_id()] = 0
+	progress_label.text = "RACE GATES  0 / %d" % RACE_CHECKPOINT_TOTAL
+	timer_label.text = "TIME  00:00.0"
+	hud_label.text = "Circuit reset. Press RUSH RACE to start again."
 
 func _start_goal_rush() -> void:
 	if NetSession.is_online():
