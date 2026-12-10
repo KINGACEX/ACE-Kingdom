@@ -34,11 +34,12 @@ A passing CI run confirms these automated checks only. It does not prove the ful
 - Confirm the 100 XP threshold unlocks Mint Wave.
 - Reset and repeat.
 
-### Rush Racing
+### Rush Racing — fictional hover-pod circuit
 - Select Rush Race.
-- Confirm forward/reverse acceleration, steering, and braking.
-- Pass the four route gates in order.
-- Return to the start gate to finish the circuit.
+- Confirm the pod floats above the track and responds to directional input.
+- Pass the five energy gates in order.
+- Confirm out-of-order gates do not advance progress.
+- Return through the start beacon to finish the circuit.
 - Confirm the timer and local progression update.
 - Confirm the 250 XP threshold unlocks Violet Flash.
 - Reset and repeat.
@@ -70,15 +71,18 @@ Use two devices on the same trusted local network. The current development sessi
 2. Start the game on Device B, enter Device A's LAN IP, and select **JOIN LAN**.
 3. Confirm both players appear in Rush Central and have different team colors.
 4. On both devices, test movement and confirm remote player positions update.
-5. Start **GOAL RUSH** from either device.
-6. Confirm the host starts the match for both clients.
-7. Confirm Blue and Red team placement and facing direction.
-8. Test kick requests from both clients; the host must reject a kick if the player is too far from the ball.
-9. Score at both ends and confirm the same score appears on both devices.
-10. Test a player joining after a match has started.
-11. Use HUB and confirm both players return to Rush Central while the LAN session remains open.
-12. Disconnect one client and confirm the remaining session continues.
-13. Repeat with more clients only after the two-device test passes.
+5. Start **RUSH RACE** from either device.
+6. Confirm both players receive hover pods and see each other's movement.
+7. Pass energy gates in order and confirm the host tracks each peer's progress.
+8. Confirm the winner and final time are the same on both devices.
+9. Return to Rush Central and start **GOAL RUSH**.
+10. Confirm the host starts the match for both clients.
+11. Confirm Blue and Red team placement and facing direction.
+12. Test kick requests from both clients; the host must reject a kick if the player is too far from the ball.
+13. Score at both ends and confirm the same score appears on both devices.
+14. Test a player joining after a match has started.
+15. Use HUB and confirm both players return to Rush Central while the LAN session remains open.
+16. Disconnect one client and confirm the remaining session continues.
 
 Do not expose the host to the public internet. This is a LAN development test, not public matchmaking.
 
@@ -102,6 +106,7 @@ Do not expose the host to the public internet. This is a LAN development test, n
 | Solo movement and activity completion | NOT TESTED | Requires interactive play |
 | Rush Central hub transitions | NOT TESTED | Requires interactive play |
 | Two-device LAN player replication | NOT TESTED | Requires two devices |
+| Multiplayer hover-pod race scoring | NOT TESTED | Requires two devices |
 | Goal Rush multiplayer scoring | NOT TESTED | Requires two devices |
 | Profile and cosmetic persistence | NOT TESTED | Requires interactive play |
 | 8–12 player load test | NOT TESTED | Requires controlled test clients |
