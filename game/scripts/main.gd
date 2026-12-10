@@ -17,7 +17,7 @@ var elapsed: float = 0.0
 var activity_active: bool = false
 var active_mode: String = ""
 var checkpoint_total: int = 5
-const RACE_CHECKPOINT_TOTAL: int = 4
+const RACE_CHECKPOINT_TOTAL: int = 5
 
 var hud_label: Label
 var timer_label: Label
@@ -159,6 +159,7 @@ func _build_race_track() -> void:
 	_add_race_checkpoint(1, Vector3(86, 1.5, -12))
 	_add_race_checkpoint(2, Vector3(48, 1.5, -42))
 	_add_race_checkpoint(3, Vector3(10, 1.5, -12))
+	_add_race_checkpoint(4, Vector3(48, 1.5, 17))
 
 func _add_box(box_name: String, box_position: Vector3, box_size: Vector3, tint: Color) -> void:
 	var body := StaticBody3D.new()
@@ -441,7 +442,7 @@ func _start_race() -> void:
 	active_mode = "race"
 	activity_active = true
 	action_button.text = "BRAKE"
-	hud_label.text = "RUSH RACING — drive through the four glowing gates in order, then finish the lap."
+	hud_label.text = "RUSH RACING — pass four route gates and return to the start line to finish the circuit."
 	_update_progress()
 
 func _reset_run() -> void:
@@ -453,7 +454,7 @@ func _reset_run() -> void:
 		race_checkpoint_index = 0
 		elapsed = 0.0
 		activity_active = false
-		hud_label.text = "Race reset. Press RUSH RACE to start a new lap."
+		hud_label.text = "Race reset. Press RUSH RACE to start a new circuit."
 		timer_label.text = "TIME  00:00.0"
 		_update_progress()
 		return
@@ -491,7 +492,7 @@ func _on_race_checkpoint_entered(body: Node3D, index: int) -> void:
 	_update_progress()
 	if race_checkpoint_index >= RACE_CHECKPOINT_TOTAL:
 		activity_active = false
-		hud_label.text = "VELOCITY COAST LAP COMPLETE — %s seconds." % _format_time(elapsed)
+		hud_label.text = "VELOCITY COAST CIRCUIT COMPLETE — %s seconds." % _format_time(elapsed)
 		ProfileManager.award_xp(150)
 		ProfileManager.unlock_achievement("first_race_complete")
 
