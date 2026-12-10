@@ -14,7 +14,9 @@ var profile_label: Label
 var action_button: Button
 var checkpoint_index: int = 0
 var race_checkpoint_index: int = 0
-var sports_score: int = 0
+var sports_blue_score: int = 0
+var sports_red_score: int = 0
+var sports_sync_timer: float = 0.0
 var elapsed: float = 0.0
 var activity_active: bool = false
 var active_mode: String = ""
@@ -41,9 +43,27 @@ func _process(delta: float) -> void:
 	if activity_active:
 		elapsed += delta
 		timer_label.text = "TIME  " + _format_time(elapsed)
-		if active_mode == "sports" and elapsed >= SPORTS_SESSION_SECONDS:
+		if active_mode == "sports" and elapsed >= SPORTS_SESSION_SECONDS and (not NetSession.is_online() or multiplayer.is_server()):
 			activity_active = false
-			hud_label.text = "GOAL RUSH SESSION COMPLETE — %d goals scored." % sports_score
+			hud_label.text = "GOAL RUSH COMPLETE — BLUE %d : RED %d." % [sports_blue_score, sports_red_score]
+			if NetSession.is_online():
+				rpc("sync_sports_end", sports_blue_score, sports_red_score)
+
+func _physics_process(delta: float) -> void:
+	if not is_instance_valid(sports_ball):
+		return
+	if NetSession.is_online():
+		if multiplayer.is_server():
+			sports_ball.freeze = false
+			if active_mode == "sports":
+				sports_sync_timer += delta
+				if sports_sync_timer >= 0.05:
+					sports_sync_timer = 0.0
+					rpc("sync_sports_ball_state", sports_ball.global_position, sports_ball.linear_velocity, sports_ball.angular_velocity)
+		else:
+			sports_ball.freeze = true
+	else:
+		sports_ball.freeze = false
 
 func _setup_multiplayer() -> void:
 	players_container = Node3D.new()
@@ -172,28 +192,15 @@ func _build_race_track() -> void:
 func _build_sports_field() -> void:
 	_add_box("Champions Park Pitch", Vector3(170, -0.5, -12), Vector3(40, 1, 64), Color(0.07, 0.32, 0.2))
 	_add_visual_box("Pitch Centre Line", Vector3(170, 0.025, -12), Vector3(0.16, 0.05, 58), Color(0.82, 0.94, 0.83))
-	_add_visual_box("Goal Area Marking", Vector3(170, 0.03, -34), Vector3(18, 0.06, 0.16), Color(0.82, 0.94, 0.83))
+	_add_visual_box("Pitch Centre Circle", Vector3(170, 0.03, -12), Vector3(9, 0.04, 0.16), Color(0.82, 0.94, 0.83))
 	_add_box("Pitch West Boundary", Vector3(149, 2, -12), Vector3(1, 4, 66), Color(0.08, 0.25, 0.3))
 	_add_box("Pitch East Boundary", Vector3(191, 2, -12), Vector3(1, 4, 66), Color(0.08, 0.25, 0.3))
-
-	_add_box("Goal Left Post", Vector3(165, 1.5, -40), Vector3(0.45, 3, 0.45), Color(0.92, 0.97, 1.0))
-	_add_box("Goal Right Post", Vector3(175, 1.5, -40), Vector3(0.45, 3, 0.45), Color(0.92, 0.97, 1.0))
-	_add_box("Goal Crossbar", Vector3(170, 3, -40), Vector3(10, 0.45, 0.45), Color(0.92, 0.97, 1.0))
-
-	var goal_area := Area3D.new()
-	goal_area.name = "GoalScoringArea"
-	goal_area.position = Vector3(170, 1.5, -40)
-	var goal_collision := CollisionShape3D.new()
-	var goal_shape := BoxShape3D.new()
-	goal_shape.size = Vector3(9, 3.2, 2.5)
-	goal_collision.shape = goal_shape
-	goal_area.add_child(goal_collision)
-	goal_area.body_entered.connect(_on_goal_entered)
-	add_child(goal_area)
+	_add_sports_goal("Blue Goal", Vector3(170, 1.5, -40), 0)
+	_add_sports_goal("Red Goal", Vector3(170, 1.5, 16), 1)
 
 	sports_ball = RigidBody3D.new()
 	sports_ball.name = "GoalRushBall"
-	sports_ball.position = Vector3(170, 0.72, 3)
+	sports_ball.position = Vector3(170, 0.72, -12)
 	sports_ball.mass = 0.55
 	sports_ball.linear_damp = 0.55
 	sports_ball.angular_damp = 0.7
@@ -214,6 +221,21 @@ func _build_sports_field() -> void:
 	ball_collision.shape = ball_shape
 	sports_ball.add_child(ball_collision)
 	add_child(sports_ball)
+
+func _add_sports_goal(goal_name: String, goal_position: Vector3, scoring_team: int) -> void:
+	_add_box(goal_name + " Left Post", goal_position + Vector3(-5, 0, 0), Vector3(0.45, 3, 0.45), Color(0.92, 0.97, 1.0))
+	_add_box(goal_name + " Right Post", goal_position + Vector3(5, 0, 0), Vector3(0.45, 3, 0.45), Color(0.92, 0.97, 1.0))
+	_add_box(goal_name + " Crossbar", goal_position + Vector3(0, 1.5, 0), Vector3(10, 0.45, 0.45), Color(0.92, 0.97, 1.0))
+	var goal_area := Area3D.new()
+	goal_area.name = goal_name.replace(" ", "") + "ScoringArea"
+	goal_area.position = goal_position
+	var goal_collision := CollisionShape3D.new()
+	var goal_shape := BoxShape3D.new()
+	goal_shape.size = Vector3(9, 3.2, 2.5)
+	goal_collision.shape = goal_shape
+	goal_area.add_child(goal_collision)
+	goal_area.body_entered.connect(_on_goal_entered.bind(scoring_team))
+	add_child(goal_area)
 
 func _add_box(box_name: String, box_position: Vector3, box_size: Vector3, tint: Color) -> void:
 	var body := StaticBody3D.new()
@@ -350,7 +372,7 @@ func _build_hud() -> void:
 	root.add_child(progress_label)
 
 	hud_label = Label.new()
-	hud_label.text = "PLAY SOLO for local practice, or host/join a LAN session. Racing and Goal Rush are currently solo prototypes."
+	hud_label.text = "PLAY SOLO for practice, or host/join a LAN session. Goal Rush supports team play over LAN; vehicle racing is solo-only for now."
 	hud_label.position = Vector2(30, 148)
 	hud_label.size = Vector2(850, 54)
 	hud_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -504,7 +526,12 @@ func _start_race() -> void:
 
 func _start_goal_rush() -> void:
 	if NetSession.is_online():
-		_on_session_status_changed("Goal Rush is currently a solo prototype. Select PLAY SOLO to leave the LAN session first.")
+		if multiplayer.is_server():
+			_begin_sports_match()
+			rpc("sync_sports_match_start")
+		else:
+			rpc_id(1, "request_start_sports_match")
+			_on_session_status_changed("Requesting the host to start Goal Rush.")
 		return
 	NetSession.leave()
 	_clear_players()
@@ -514,44 +541,140 @@ func _start_goal_rush() -> void:
 	sports_player.setup_player(1)
 	players_container.add_child(sports_player)
 	player = sports_player
-	player.position = Vector3(170, 0.2, 15)
-	sports_score = 0
-	elapsed = 0.0
+	_begin_sports_match()
+
+func _begin_sports_match() -> void:
 	active_mode = "sports"
 	activity_active = true
-	action_button.text = "KICK"
+	elapsed = 0.0
+	sports_blue_score = 0
+	sports_red_score = 0
+	sports_sync_timer = 0.0
+	_place_sports_players()
 	_reset_sports_ball()
-	progress_label.text = "GOALS  0 / %d" % SPORTS_GOAL_TARGET
-	hud_label.text = "GOAL RUSH — move close to the ball and press KICK to send it toward the target. Score five goals or play for two minutes."
+	action_button.text = "KICK"
+	progress_label.text = "BLUE  0  :  0  RED"
+	hud_label.text = "GOAL RUSH — BLUE vs RED. Move near the ball and press KICK. Score five goals to win."
+
+func _place_sports_players() -> void:
+	var blue_slot := 0
+	var red_slot := 0
+	for child in players_container.get_children():
+		var sports_player := child as RushPlayer
+		if sports_player == null:
+			continue
+		var slot: int
+		var spawn_z: float
+		if sports_player.team_id == 0:
+			slot = blue_slot
+			blue_slot += 1
+			spawn_z = 4.0 + float(slot / 3) * 2.6
+		else:
+			slot = red_slot
+			red_slot += 1
+			spawn_z = -28.0 - float(slot / 3) * 2.6
+		var lane_x := 170.0 + float((slot % 3) - 1) * 3.2
+		sports_player.global_position = Vector3(lane_x, 0.2, spawn_z)
+		sports_player.velocity = Vector3.ZERO
 
 func _kick_sports_ball() -> void:
 	if not is_instance_valid(player) or not is_instance_valid(sports_ball):
 		return
-	if player.global_position.distance_to(sports_ball.global_position) > 3.5:
-		hud_label.text = "Move closer to the ball before kicking."
+	if NetSession.is_online():
+		if multiplayer.is_server():
+			_apply_sports_kick(player)
+		else:
+			rpc_id(1, "request_sports_kick")
 		return
-	var target := Vector3(170, 0.7, -40)
+	_apply_sports_kick(player)
+
+func _apply_sports_kick(kicker: RushPlayer) -> void:
+	if kicker == null or not is_instance_valid(sports_ball):
+		return
+	if kicker.global_position.distance_to(sports_ball.global_position) > 3.5:
+		return
+	var target_z := -40.0 if kicker.team_id == 0 else 16.0
+	var target := Vector3(170, 0.7, target_z)
 	var direction := (target - sports_ball.global_position).normalized()
 	sports_ball.sleeping = false
 	sports_ball.apply_central_impulse(direction * 17.0 + Vector3.UP * 2.8)
 
-func _on_goal_entered(body: Node3D) -> void:
+@rpc("any_peer", "reliable")
+func request_start_sports_match() -> void:
+	if not multiplayer.is_server():
+		return
+	_begin_sports_match()
+	rpc("sync_sports_match_start")
+
+@rpc("any_peer", "reliable")
+func request_sports_kick() -> void:
+	if not multiplayer.is_server():
+		return
+	var sender_id := multiplayer.get_remote_sender_id()
+	var kicker := players_container.get_node_or_null(str(sender_id)) as RushPlayer
+	_apply_sports_kick(kicker)
+
+@rpc("authority", "reliable")
+func sync_sports_match_start() -> void:
+	active_mode = "sports"
+	activity_active = true
+	elapsed = 0.0
+	sports_blue_score = 0
+	sports_red_score = 0
+	action_button.text = "KICK"
+	progress_label.text = "BLUE  0  :  0  RED"
+	hud_label.text = "GOAL RUSH — BLUE vs RED. Move near the ball and press KICK. Score five goals to win."
+
+@rpc("authority", "unreliable_ordered")
+func sync_sports_ball_state(server_position: Vector3, server_velocity: Vector3, server_angular_velocity: Vector3) -> void:
+	if multiplayer.is_server() or not is_instance_valid(sports_ball):
+		return
+	sports_ball.freeze = true
+	sports_ball.global_position = server_position
+	sports_ball.linear_velocity = server_velocity
+	sports_ball.angular_velocity = server_angular_velocity
+
+@rpc("authority", "reliable")
+func sync_sports_score(blue_score: int, red_score: int) -> void:
+	sports_blue_score = blue_score
+	sports_red_score = red_score
+	progress_label.text = "BLUE  %d  :  %d  RED" % [sports_blue_score, sports_red_score]
+
+@rpc("authority", "reliable")
+func sync_sports_end(blue_score: int, red_score: int) -> void:
+	sports_blue_score = blue_score
+	sports_red_score = red_score
+	activity_active = false
+	progress_label.text = "BLUE  %d  :  %d  RED" % [sports_blue_score, sports_red_score]
+	hud_label.text = "GOAL RUSH COMPLETE — BLUE %d : RED %d." % [sports_blue_score, sports_red_score]
+
+func _on_goal_entered(body: Node3D, scoring_team: int) -> void:
 	if body != sports_ball or active_mode != "sports" or not activity_active:
 		return
-	sports_score += 1
-	progress_label.text = "GOALS  %d / %d" % [sports_score, SPORTS_GOAL_TARGET]
-	ProfileManager.award_xp(40)
-	ProfileManager.unlock_achievement("first_goal_scored")
+	if NetSession.is_online() and not multiplayer.is_server():
+		return
+	if scoring_team == 0:
+		sports_blue_score += 1
+	else:
+		sports_red_score += 1
+	progress_label.text = "BLUE  %d  :  %d  RED" % [sports_blue_score, sports_red_score]
+	if not NetSession.is_online():
+		ProfileManager.award_xp(40)
+		ProfileManager.unlock_achievement("first_goal_scored")
 	_reset_sports_ball()
-	if sports_score >= SPORTS_GOAL_TARGET:
+	if NetSession.is_online():
+		rpc("sync_sports_score", sports_blue_score, sports_red_score)
+	if sports_blue_score >= SPORTS_GOAL_TARGET or sports_red_score >= SPORTS_GOAL_TARGET:
 		activity_active = false
-		hud_label.text = "GOAL RUSH COMPLETE — %d goals in %s." % [sports_score, _format_time(elapsed)]
+		hud_label.text = "GOAL RUSH COMPLETE — BLUE %d : RED %d." % [sports_blue_score, sports_red_score]
+		if NetSession.is_online():
+			rpc("sync_sports_end", sports_blue_score, sports_red_score)
 
 func _reset_sports_ball() -> void:
 	if not is_instance_valid(sports_ball):
 		return
 	sports_ball.freeze = true
-	sports_ball.global_position = Vector3(170, 0.72, 3)
+	sports_ball.global_position = Vector3(170, 0.72, -12)
 	sports_ball.linear_velocity = Vector3.ZERO
 	sports_ball.angular_velocity = Vector3.ZERO
 	sports_ball.freeze = false
@@ -571,16 +694,20 @@ func _reset_run() -> void:
 		_update_progress()
 		return
 	if active_mode == "sports":
-		sports_score = 0
+		if NetSession.is_online() and not multiplayer.is_server():
+			_on_session_status_changed("The host controls the live match reset.")
+			return
+		sports_blue_score = 0
+		sports_red_score = 0
 		elapsed = 0.0
 		activity_active = false
-		if is_instance_valid(player):
-			player.position = Vector3(170, 0.2, 15)
-			player.velocity = Vector3.ZERO
+		_place_sports_players()
 		_reset_sports_ball()
-		progress_label.text = "GOALS  0 / %d" % SPORTS_GOAL_TARGET
+		progress_label.text = "BLUE  0  :  0  RED"
 		timer_label.text = "TIME  00:00.0"
 		hud_label.text = "Goal Rush reset. Press GOAL RUSH to begin again."
+		if NetSession.is_online():
+			rpc("sync_sports_score", 0, 0)
 		return
 	if is_instance_valid(player):
 		player.position = Vector3(0, 0.2, 10)
@@ -624,7 +751,7 @@ func _update_progress() -> void:
 	if active_mode == "race":
 		progress_label.text = "RACE GATES  %d / %d" % [race_checkpoint_index, RACE_CHECKPOINT_TOTAL]
 	elif active_mode == "sports":
-		progress_label.text = "GOALS  %d / %d" % [sports_score, SPORTS_GOAL_TARGET]
+		progress_label.text = "BLUE  %d  :  %d  RED" % [sports_blue_score, sports_red_score]
 	else:
 		progress_label.text = "CHECKPOINTS  %d / %d" % [checkpoint_index, checkpoint_total]
 
