@@ -8,6 +8,7 @@ The current build contains a Rush Central hub blockout and three activity protot
 - **Rush Arena:** timed five-checkpoint obstacle course.
 - **Rush Racing:** solo arcade vehicle circuit.
 - **Rush Sports / Goal Rush:** Blue-versus-Red team ball match, designed for LAN sessions.
+- **Player profile:** local display name, XP, achievements, and free cosmetic outfits.
 
 These are early gameplay slices, not the complete multiplayer MVP. Walking through a hub gate starts its activity; the menu buttons provide an alternate way to launch activities.
 
@@ -29,6 +30,7 @@ These are early gameplay slices, not the complete multiplayer MVP. Walking throu
 - **ARENA RUN:** start the solo checkpoint course.
 - **RUSH RACE:** start the solo vehicle circuit.
 - **GOAL RUSH:** start the Blue-versus-Red team match.
+- **NEXT OUTFIT:** cycle through outfits unlocked by earning XP in solo activities.
 - **HUB:** return to Rush Central without leaving an active LAN session.
 - **RESET:** reset the active practice or match (host controls online match reset).
 
@@ -49,6 +51,7 @@ Use only a network you own or have permission to test. This is a local developme
 - Rush Racing is solo-only; vehicle replication and multiplayer race scoring remain outstanding.
 - Rush Arena checkpoint scoring is solo-only and not server-authoritative.
 - Goal Rush has server-authoritative ball movement and scoring in code; multi-device match validation remains outstanding.
+- XP and cosmetic unlocks are stored locally; cross-device profile synchronization is not implemented.
 - The 8–12 player target is not yet load-tested.
 - Temporary primitive geometry and capsule character; no final character art, animation set, or production environment art.
 - No cross-device profile service, public matchmaking, dedicated server deployment, or moderation backend.
