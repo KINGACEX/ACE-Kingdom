@@ -143,18 +143,25 @@ func _clear_players() -> void:
 func _build_environment() -> void:
 	var world := WorldEnvironment.new()
 	var environment := Environment.new()
-	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color(0.025, 0.045, 0.09)
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.62, 0.72, 0.9)
-	environment.ambient_light_energy = 0.7
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color(0.018, 0.055, 0.15)
+	sky_material.sky_horizon_color = Color(0.16, 0.34, 0.5)
+	sky_material.ground_bottom_color = Color(0.012, 0.022, 0.045)
+	sky_material.ground_horizon_color = Color(0.08, 0.14, 0.2)
+	var sky := Sky.new()
+	sky.sky_material = sky_material
+	environment.background_mode = Environment.BG_SKY
+	environment.sky = sky
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	environment.ambient_light_energy = 0.62
 	world.environment = environment
 	add_child(world)
 
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-52.0, -28.0, 0.0)
-	sun.light_energy = 1.35
-	sun.shadow_enabled = true
+	sun.light_energy = 1.25
+	sun.light_color = Color(0.78, 0.88, 1.0)
+	sun.shadow_enabled = false
 	add_child(sun)
 
 func _build_arena() -> void:
@@ -251,6 +258,11 @@ func _build_hub() -> void:
 	_add_hub_portal("Racing Portal", 0.0, Color(1.0, 0.48, 0.08), "racing")
 	_add_hub_portal("Sports Portal", 10.0, Color(0.08, 0.85, 0.48), "sports")
 	_add_visual_box("Hub Spawn Marker", Vector3(0, 0.06, 66), Vector3(5, 0.08, 5), Color(0.28, 0.58, 0.72))
+	_add_visual_box("Rush Central Beacon", Vector3(0, 4.0, 32), Vector3(5, 8, 5), Color(0.08, 0.25, 0.42))
+	_add_visual_box("Beacon Crown", Vector3(0, 8.4, 32), Vector3(7, 0.35, 7), Color(0.12, 0.72, 0.92))
+	_add_visual_box("Skyline West Tower", Vector3(-28, 8, 48), Vector3(8, 16, 8), Color(0.06, 0.12, 0.23))
+	_add_visual_box("Skyline East Tower", Vector3(28, 10, 54), Vector3(9, 20, 9), Color(0.08, 0.16, 0.28))
+	_add_visual_box("Skyline Far Tower", Vector3(-24, 7, 76), Vector3(7, 14, 7), Color(0.05, 0.11, 0.2))
 
 func _add_hub_portal(portal_name: String, center_x: float, tint: Color, activity_id: String) -> void:
 	_add_box(portal_name + " Left Frame", Vector3(center_x - 1.7, 2.2, 42), Vector3(0.35, 4.4, 0.55), tint)
@@ -311,6 +323,9 @@ func _add_visual_box(box_name: String, box_position: Vector3, box_size: Vector3,
 	var material := StandardMaterial3D.new()
 	material.albedo_color = tint
 	material.roughness = 0.82
+	if box_name.contains("Portal Surface") or box_name.contains("Beacon Crown"):
+		material.emission_enabled = true
+		material.emission = tint * 0.35
 	mesh_instance.material_override = material
 	add_child(mesh_instance)
 
