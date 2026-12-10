@@ -13,41 +13,46 @@ The approved target is the complete proposed MVP. Delivery is staged so every ph
 
 ## Phase 1 — Playable movement slice
 - [x] Godot project boots cleanly in headless CI.
-- [x] Procedural stylized 3D test arena blockout.
-- [x] Character movement, jump, sprint, and follow camera.
+- [x] Procedural 3D activity blockouts for Rush Arena, Velocity Coast, and Champions Park.
+- [x] Character movement, jump, sprint, and camera.
 - [x] Initial Android touch-control UI implementation.
-- [x] Basic HUD and timed checkpoint course.
+- [x] HUD, timed checkpoint course, and local profile persistence.
 - [ ] Real Android device input, layout, and performance validation.
 
-**Exit gate:** a player can enter, move, jump, navigate, and complete a simple timed course on a real Android device. The code and headless boot are in place; device validation remains outstanding.
+**Exit gate:** controls and core activity loops are usable on a real Android device. Code and headless boot are in place; device validation remains outstanding.
 
 ## Phase 2 — Multiplayer foundation
 - [x] LAN host/join flow using ENet.
 - [x] Player spawning through MultiplayerSpawner.
 - [x] Server-side player movement simulation and input sender validation.
-- [x] Periodic authoritative position/velocity snapshots.
+- [x] Periodic authoritative player state snapshots.
+- [x] Goal Rush server-side kick proximity validation, ball simulation, score replication, and match end conditions (implementation only).
 - [ ] Repeatable two-device LAN test.
 - [ ] 2/4/8/12-client load tests.
 - [ ] Disconnect/rejoin and session recovery validation.
 
-**Exit gate:** session behavior and limits are measured, not assumed. The initial networking path is implemented but not yet validated across separate devices.
+**Exit gate:** session behavior and limits are measured, not assumed. The networking path is implemented but not yet validated across separate devices.
 
 ## Phase 3 — Three complete MVP activities
-- [ ] Rush Racing: one complete short circuit/time-trial activity with vehicle handling.
-- [ ] Rush Arena: one complete checkpoint obstacle course with authoritative match scoring.
-- [ ] Rush Sports: one complete team ball activity.
-- [ ] Match start/end/results and rematch/return flow.
+- [x] Rush Arena local checkpoint-course prototype.
+- [x] Rush Racing solo arcade-vehicle circuit prototype.
+- [x] Rush Sports Blue-versus-Red Goal Rush prototype with server-authoritative ball/scoring logic.
+- [ ] Server-authoritative Rush Arena match scoring.
+- [ ] Multiplayer vehicle replication and race scoring.
+- [ ] Multi-device Goal Rush validation, reconnect handling, and gameplay tuning.
+- [ ] Unified match start/end/results, rematch, and return-to-hub flow.
 
-**Exit gate:** each activity can be played from start to finish and produces server-validated results.
+**Exit gate:** all three activities are playable end-to-end, tested with real clients, and produce server-validated results.
 
 ## Phase 4 — Hub, profile, and progression
 - [ ] Rush Central hub.
 - [ ] Activity portals and matchmaking/session UI.
-- [ ] Player profile foundation.
-- [ ] XP and achievements.
+- [x] Local player profile foundation.
+- [x] Local XP and achievement persistence for solo activities.
+- [ ] Server-validated cross-device progression.
 - [ ] Cosmetic selection and persistence interface.
 
-**Exit gate:** a player can move between hub and activities and see their progress.
+**Exit gate:** a player can move between hub and activities and see securely persisted progress.
 
 ## Phase 5 — Mobile quality and safety
 - [ ] Android build/export checks.
