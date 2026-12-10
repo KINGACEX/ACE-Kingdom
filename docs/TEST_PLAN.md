@@ -31,6 +31,7 @@ A passing CI run confirms these automated checks only. It does not prove the ful
 - Pass all five checkpoints in order.
 - Confirm out-of-order checkpoints do not advance progress.
 - Complete the course and verify the local XP/achievement update.
+- Confirm the 100 XP threshold unlocks Mint Wave.
 - Reset and repeat.
 
 ### Rush Racing
@@ -39,6 +40,7 @@ A passing CI run confirms these automated checks only. It does not prove the ful
 - Pass the four route gates in order.
 - Return to the start gate to finish the circuit.
 - Confirm the timer and local progression update.
+- Confirm the 250 XP threshold unlocks Violet Flash.
 - Reset and repeat.
 
 ### Rush Sports — Goal Rush
@@ -51,6 +53,14 @@ A passing CI run confirms these automated checks only. It does not prove the ful
 - Confirm both clients see the same score.
 - Score five goals or let the two-minute session expire.
 - Confirm reset and return-to-hub behavior.
+
+### Player profile and cosmetics
+- Change the local display name and restart the game.
+- Confirm the name persists.
+- Earn XP and confirm it persists after restart.
+- Use NEXT OUTFIT to cycle through unlocked outfits.
+- Confirm the equipped outfit remains selected after restart.
+- Confirm online team colors override personal outfit colors during Goal Rush.
 
 ## LAN multiplayer checks
 
@@ -93,6 +103,7 @@ Do not expose the host to the public internet. This is a LAN development test, n
 | Rush Central hub transitions | NOT TESTED | Requires interactive play |
 | Two-device LAN player replication | NOT TESTED | Requires two devices |
 | Goal Rush multiplayer scoring | NOT TESTED | Requires two devices |
+| Profile and cosmetic persistence | NOT TESTED | Requires interactive play |
 | 8–12 player load test | NOT TESTED | Requires controlled test clients |
 | Android export and installation | NOT TESTED | Export setup pending |
 | Real-device performance | NOT TESTED | Requires target Android device |
