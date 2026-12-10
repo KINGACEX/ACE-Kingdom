@@ -7,33 +7,38 @@ The approved target is the complete proposed MVP. Delivery is staged so every ph
 - [x] Inspect repository and preserve the original `main` branch.
 - [x] Create isolated development branch.
 - [x] Record game design, architecture, engine decision, and roadmap.
-- [ ] Add engine project and automated validation.
+- [x] Add Godot project and automated headless validation.
+
+**Evidence:** Godot 4.7.2 import/script parse and a 120-frame headless scene boot pass in GitHub Actions.
 
 ## Phase 1 — Playable movement slice
-- [ ] Godot project boots cleanly.
-- [ ] Stylized 3D test arena.
-- [ ] Responsive character movement and camera.
-- [ ] Android touch controls.
-- [ ] Basic HUD and activity selection.
+- [x] Godot project boots cleanly in headless CI.
+- [x] Procedural stylized 3D test arena blockout.
+- [x] Character movement, jump, sprint, and follow camera.
+- [x] Initial Android touch-control UI implementation.
+- [x] Basic HUD and timed checkpoint course.
+- [ ] Real Android device input, layout, and performance validation.
 
-**Exit gate:** a player can enter, move, jump, navigate, and complete a simple timed course.
+**Exit gate:** a player can enter, move, jump, navigate, and complete a simple timed course on a real Android device. The code and headless boot are in place; device validation remains outstanding.
 
 ## Phase 2 — Multiplayer foundation
-- [ ] Host/join session flow.
-- [ ] Player spawning and identity.
-- [ ] Server-authoritative movement/activity state.
-- [ ] Disconnect/rejoin handling.
-- [ ] Repeatable 2/4/8/12-client tests.
+- [x] LAN host/join flow using ENet.
+- [x] Player spawning through MultiplayerSpawner.
+- [x] Server-side player movement simulation and input sender validation.
+- [x] Periodic authoritative position/velocity snapshots.
+- [ ] Repeatable two-device LAN test.
+- [ ] 2/4/8/12-client load tests.
+- [ ] Disconnect/rejoin and session recovery validation.
 
-**Exit gate:** session behavior and limits are measured, not assumed.
+**Exit gate:** session behavior and limits are measured, not assumed. The initial networking path is implemented but not yet validated across separate devices.
 
 ## Phase 3 — Three complete MVP activities
-- [ ] Rush Racing: one complete short circuit/time-trial activity.
-- [ ] Rush Arena: one complete checkpoint obstacle course.
+- [ ] Rush Racing: one complete short circuit/time-trial activity with vehicle handling.
+- [ ] Rush Arena: one complete checkpoint obstacle course with authoritative match scoring.
 - [ ] Rush Sports: one complete team ball activity.
 - [ ] Match start/end/results and rematch/return flow.
 
-**Exit gate:** each activity can be played from start to finish and produces validated results.
+**Exit gate:** each activity can be played from start to finish and produces server-validated results.
 
 ## Phase 4 — Hub, profile, and progression
 - [ ] Rush Central hub.
