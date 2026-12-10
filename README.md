@@ -21,10 +21,10 @@ This repository contains the game project, engineering documentation, and verifi
 
 - **Rush Arena:** five ordered checkpoints, timer, jump/sprint movement, and touch-control UI.
 - **Rush Racing:** a stylized arcade vehicle and five-gate circuit with a return-to-start finish condition.
-- **Rush Sports / Goal Rush:** two teams, two goals, server-validated kick proximity, server-simulated ball, score replication, and match-end conditions.
+- **Rush Sports / Goal Rush:** two teams, two goals, server-validated kick requests, server-simulated ball movement, replicated scores, and match-end conditions.
 - **Player foundation:** local display name, XP, achievements, and local profile persistence.
 - **Multiplayer foundation:** LAN host/join, player spawning, server-side movement simulation, and periodic state replication.
-- **Automated checks:** Godot 4.7.2 project import/script parse and 120-frame main-scene boot pass in GitHub Actions.
+- **Automated checks:** Godot 4.7.2 project import/script parse, 120-frame main-scene boot, and local ENet RPC round-trip in GitHub Actions.
 
 ## Verification still required
 
@@ -51,12 +51,13 @@ This repository contains the game project, engineering documentation, and verifi
 - `docs/TECHNICAL_ARCHITECTURE.md` — runtime, networking, data, and service boundaries.
 - `docs/ENGINE_DECISION.md` — Unity/Godot evaluation and current decision.
 - `docs/ROADMAP.md` — staged implementation and acceptance criteria.
+- `docs/TEST_PLAN.md` — automated and manual test procedures.
 - `game/` — Godot project and playable prototype.
 - `.github/workflows/` — automated project validation.
 
 ## Running the prototype
 
-Open `game/project.godot` in Godot 4.7.2 stable and run the configured main scene. See [game/README.md](game/README.md) for controls and LAN test instructions.
+Open `game/project.godot` in Godot 4.7.2 stable and run the configured main scene. See [game/README.md](game/README.md) for controls and LAN test instructions, and [docs/TEST_PLAN.md](docs/TEST_PLAN.md) for the verification checklist.
 
 ## Scope and release policy
 
