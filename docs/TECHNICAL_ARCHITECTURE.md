@@ -7,17 +7,17 @@ ACE RUSHVERSE is designed as a client game plus an authoritative session host. T
 ```text
 Android / PC Client
   ├── Presentation: UI, camera, audio, input
-  ├── Gameplay: movement input and activity presentation
+  ├── Gameplay: player and fictional hover-pod movement
   ├── Network client: LAN session join, input/state messages
   └── Local cache: settings and non-sensitive preferences
               |
               v
 Authoritative Match Session
   ├── Player/session state
-  ├── Server-side movement simulation
+  ├── Server-side player and hover-pod movement simulation
   ├── Goal Rush ball simulation and kick-distance validation
-  ├── Goal scoring and match-end state
-  └── Future: authoritative race/arena rules and anti-cheat validation
+  ├── Race gate order, scoring, and match-end state
+  └── Future: authoritative arena rules and anti-cheat validation
               |
               v
 Persistence boundary (later)
@@ -31,13 +31,15 @@ Persistence boundary (later)
 - Godot high-level multiplayer API with ENet.
 - LAN host/client workflow on UDP port 24560.
 - Maximum of 11 remote clients configured, allowing a host plus up to 11 remote players (12 total session target).
-- MultiplayerSpawner creates player instances across peers.
+- MultiplayerSpawner creates player and hover-pod instances across peers.
 - The server simulates player movement.
 - Clients submit movement/jump/sprint input; the server checks the RPC sender against the player's peer ID.
 - The local client predicts its own movement and applies corrections from authoritative server snapshots; remote players interpolate toward snapshots.
-- The server sends position/velocity snapshots at approximately 20 updates per second.
+- The server sends player position/velocity snapshots at approximately 20 updates per second.
+- Hover-pod clients predict their own movement, submit input, and receive server position/rotation/speed corrections.
+- The server validates hover-pod input sender IDs and tracks ordered energy-gate progress per peer.
 - Goal Rush assigns teams by peer ID parity, validates kick requests against server-side player positions, simulates the ball on the server, and replicates score and ball state.
-- Rush Arena checkpoint scoring and Rush Racing remain local-only prototypes.
+- Rush Arena checkpoint scoring remains local-only.
 - The current implementation has passed Godot headless import and main-scene boot checks. Separate-device LAN verification is still outstanding.
 
 ## Session target
@@ -52,7 +54,7 @@ Persistence boundary (later)
 - **Core:** bootstrap, scene transitions, settings, input abstraction.
 - **Player:** movement, camera, animation hooks, cosmetics.
 - **World:** hub, activity portals, district loading.
-- **Activities:** racing, arena obstacle course, team sports.
+- **Activities:** hover-pod circuit, arena obstacle course, team sports.
 - **Multiplayer:** sessions, player registry, authority, replication.
 - **Progression:** XP, achievements, profile.
 - **UI:** main menu, party/lobby, HUD, results, profile.
