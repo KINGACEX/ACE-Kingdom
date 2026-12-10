@@ -6,6 +6,8 @@ var player: RushPlayer
 var players_container: Node3D
 var player_spawner: MultiplayerSpawner
 var address_input: LineEdit
+var name_input: LineEdit
+var profile_label: Label
 var checkpoint_index: int = 0
 var elapsed: float = 0.0
 var activity_active: bool = false
@@ -22,6 +24,8 @@ func _ready() -> void:
 	_build_arena()
 	_setup_multiplayer()
 	_build_hud()
+	ProfileManager.profile_changed.connect(_refresh_profile)
+	_refresh_profile()
 
 func _process(delta: float) -> void:
 	if activity_active:
@@ -191,6 +195,20 @@ func _build_hud() -> void:
 	title.add_theme_color_override("font_color", Color(0.55, 0.95, 1.0))
 	root.add_child(title)
 
+	profile_label = Label.new()
+	profile_label.position = Vector2(800, 22)
+	profile_label.size = Vector2(440, 30)
+	profile_label.add_theme_font_size_override("font_size", 15)
+	profile_label.add_theme_color_override("font_color", Color(0.8, 0.94, 1.0))
+	root.add_child(profile_label)
+
+	name_input = LineEdit.new()
+	name_input.position = Vector2(800, 58)
+	name_input.size = Vector2(190, 36)
+	name_input.max_length = 16
+	root.add_child(name_input)
+	_add_ui_button(root, "SAVE NAME", Vector2(1000, 58), Vector2(120, 36), _save_display_name)
+
 	var subtitle := Label.new()
 	subtitle.text = "RUSH ARENA  /  MOVEMENT + LAN NETWORK TEST"
 	subtitle.position = Vector2(30, 56)
@@ -281,6 +299,16 @@ func _add_jump_button(parent: Control) -> void:
 	)
 	parent.add_child(button)
 
+func _refresh_profile() -> void:
+	if profile_label != null:
+		profile_label.text = ProfileManager.get_profile_summary()
+	if name_input != null:
+		name_input.text = str(ProfileManager.profile.get("display_name", "Rusher"))
+
+func _save_display_name() -> void:
+	if not ProfileManager.set_display_name(name_input.text):
+		_on_session_status_changed("Display name must contain at least one non-space character.")
+
 func _start_solo() -> void:
 	NetSession.leave()
 	_clear_players()
@@ -341,6 +369,9 @@ func _on_checkpoint_entered(body: Node3D, index: int) -> void:
 	if checkpoint_index >= checkpoint_total:
 		activity_active = false
 		hud_label.text = "COURSE COMPLETE — %s seconds. Press RESET to run again." % _format_time(elapsed)
+		if not NetSession.is_online():
+			ProfileManager.award_xp(100)
+			ProfileManager.unlock_achievement("first_course_complete")
 
 func _update_progress() -> void:
 	progress_label.text = "CHECKPOINTS  %d / %d" % [checkpoint_index, checkpoint_total]
