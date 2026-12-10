@@ -88,6 +88,7 @@ func _spawn_network_player(data: Variant) -> Node:
 	var spawned_player := PLAYER_SCENE.instantiate() as RushPlayer
 	spawned_player.name = str(peer_id)
 	spawned_player.setup_player(peer_id)
+	spawned_player.position = Vector3(float((peer_id % 5) - 2) * 2.0, 0.2, 66.0 + float(peer_id / 5) * 2.0)
 	if peer_id == multiplayer.get_unique_id():
 		player = spawned_player
 	return spawned_player
@@ -173,6 +174,7 @@ func _build_arena() -> void:
 
 	_build_race_track()
 	_build_sports_field()
+	_build_hub()
 
 func _build_race_track() -> void:
 	_add_box("Velocity Coast Ground", Vector3(48, -0.5, -12), Vector3(106, 1, 82), Color(0.07, 0.13, 0.19))
@@ -240,6 +242,20 @@ func _add_sports_goal(goal_name: String, goal_position: Vector3, scoring_team: i
 	goal_area.add_child(goal_collision)
 	goal_area.body_entered.connect(_on_goal_entered.bind(scoring_team))
 	add_child(goal_area)
+
+func _build_hub() -> void:
+	_add_box("Rush Central Plaza", Vector3(0, -0.5, 55), Vector3(42, 1, 42), Color(0.045, 0.11, 0.18))
+	_add_visual_box("Hub Central Deck", Vector3(0, 0.025, 55), Vector3(32, 0.05, 32), Color(0.08, 0.2, 0.29))
+	_add_hub_portal("Arena Portal", -10.0, Color(0.05, 0.7, 0.95))
+	_add_hub_portal("Racing Portal", 0.0, Color(1.0, 0.48, 0.08))
+	_add_hub_portal("Sports Portal", 10.0, Color(0.08, 0.85, 0.48))
+	_add_visual_box("Hub Spawn Marker", Vector3(0, 0.06, 66), Vector3(5, 0.08, 5), Color(0.28, 0.58, 0.72))
+
+func _add_hub_portal(portal_name: String, center_x: float, tint: Color) -> void:
+	_add_box(portal_name + " Left Frame", Vector3(center_x - 1.7, 2.2, 42), Vector3(0.35, 4.4, 0.55), tint)
+	_add_box(portal_name + " Right Frame", Vector3(center_x + 1.7, 2.2, 42), Vector3(0.35, 4.4, 0.55), tint)
+	_add_box(portal_name + " Top Frame", Vector3(center_x, 4.25, 42), Vector3(3.75, 0.35, 0.55), tint)
+	_add_visual_box(portal_name + " Portal Surface", Vector3(center_x, 2.2, 42.28), Vector3(2.9, 3.7, 0.06), tint)
 
 func _add_box(box_name: String, box_position: Vector3, box_size: Vector3, tint: Color) -> void:
 	var body := StaticBody3D.new()
@@ -389,6 +405,7 @@ func _build_hud() -> void:
 	_add_ui_button(root, "RUSH RACE", Vector2(480, 212), Vector2(145, 46), _start_race)
 	_add_ui_button(root, "GOAL RUSH", Vector2(635, 212), Vector2(145, 46), _start_goal_rush)
 	_add_ui_button(root, "RESET", Vector2(790, 212), Vector2(110, 46), _reset_run)
+	_add_ui_button(root, "HUB", Vector2(910, 212), Vector2(100, 46), _return_to_hub)
 
 	address_input = LineEdit.new()
 	address_input.text = "127.0.0.1"
@@ -467,6 +484,64 @@ func _save_display_name() -> void:
 	if not ProfileManager.set_display_name(name_input.text):
 		_on_session_status_changed("Display name must contain at least one non-space character.")
 
+func _return_to_hub() -> void:
+	if NetSession.is_online():
+		if multiplayer.is_server():
+			_move_players_to_hub()
+			rpc("sync_return_to_hub")
+		else:
+			rpc_id(1, "request_return_to_hub")
+		return
+	if is_instance_valid(vehicle):
+		vehicle.queue_free()
+		vehicle = null
+	if not is_instance_valid(player):
+		var hub_player := PLAYER_SCENE.instantiate() as RushPlayer
+		hub_player.name = "solo"
+		hub_player.setup_player(1)
+		players_container.add_child(hub_player)
+		player = hub_player
+	player.position = Vector3(0, 0.2, 66)
+	player.rotation.y = 0.0
+	player.velocity = Vector3.ZERO
+	active_mode = ""
+	activity_active = false
+	action_button.text = "JUMP"
+	progress_label.text = "RUSH CENTRAL  /  SELECT AN ACTIVITY"
+	hud_label.text = "Welcome to Rush Central. Choose an activity from the menu."
+
+func _move_players_to_hub() -> void:
+	var slot := 0
+	for child in players_container.get_children():
+		var hub_player := child as RushPlayer
+		if hub_player == null:
+			continue
+		hub_player.global_position = Vector3(float((slot % 5) - 2) * 2.0, 0.2, 66.0 + float(slot / 5) * 2.0)
+		hub_player.rotation.y = 0.0
+		hub_player.velocity = Vector3.ZERO
+		slot += 1
+	active_mode = ""
+	activity_active = false
+	_reset_sports_ball()
+	action_button.text = "JUMP"
+	progress_label.text = "RUSH CENTRAL  /  SELECT AN ACTIVITY"
+	hud_label.text = "Back in Rush Central. Choose an activity."
+
+@rpc("any_peer", "reliable")
+func request_return_to_hub() -> void:
+	if not multiplayer.is_server():
+		return
+	_move_players_to_hub()
+	rpc("sync_return_to_hub")
+
+@rpc("authority", "reliable")
+func sync_return_to_hub() -> void:
+	active_mode = ""
+	activity_active = false
+	action_button.text = "JUMP"
+	progress_label.text = "RUSH CENTRAL  /  SELECT AN ACTIVITY"
+	hud_label.text = "Back in Rush Central. Choose an activity."
+
 func _start_solo() -> void:
 	NetSession.leave()
 	_clear_players()
@@ -476,10 +551,11 @@ func _start_solo() -> void:
 	solo_player.setup_player(1)
 	players_container.add_child(solo_player)
 	player = solo_player
-	player.position = Vector3(0, 0.2, 10)
+	player.position = Vector3(0, 0.2, 66)
 	player.rotation.y = 0.0
 	action_button.text = "JUMP"
-	_on_session_status_changed("Solo practice ready. WASD/arrows or touch controls; SPACE/JUMP to jump.")
+	progress_label.text = "RUSH CENTRAL  /  SELECT AN ACTIVITY"
+	_on_session_status_changed("Solo practice ready in Rush Central. Select an activity to begin.")
 
 func _host_session() -> void:
 	NetSession.leave()
@@ -496,6 +572,9 @@ func _join_session() -> void:
 	NetSession.join(address_input.text)
 
 func _start_run() -> void:
+	if NetSession.is_online():
+		_on_session_status_changed("Rush Arena is solo-only in this prototype. Goal Rush is the current LAN team activity.")
+		return
 	if not is_instance_valid(player):
 		_on_session_status_changed("Start solo practice or connect to a LAN host first.")
 		return
@@ -719,7 +798,10 @@ func _reset_run() -> void:
 			rpc("sync_sports_end", 0, 0)
 		return
 	if is_instance_valid(player):
-		player.position = Vector3(0, 0.2, 10)
+		if active_mode == "arena":
+			player.position = Vector3(0, 0.2, 10)
+		else:
+			player.position = Vector3(0, 0.2, 66)
 		player.rotation.y = 0.0
 		player.velocity = Vector3.ZERO
 	checkpoint_index = 0
