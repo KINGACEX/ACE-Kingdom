@@ -3,6 +3,7 @@ extends SceneTree
 const TEST_PORT: int = 24561
 var role: String = ""
 var connection_seen: bool = false
+var probe: Node
 
 func _initialize() -> void:
 	var arguments := OS.get_cmdline_user_args()
@@ -13,6 +14,10 @@ func _initialize() -> void:
 func _run_test() -> void:
 	var api: MultiplayerAPI = root.multiplayer
 	var peer := ENetMultiplayerPeer.new()
+	probe = Node.new()
+	probe.name = "Probe"
+	probe.set_script(load("res://tests/network_probe.gd"))
+	root.add_child(probe)
 
 	if role == "server":
 		api.peer_connected.connect(_on_peer_connected)
@@ -23,8 +28,8 @@ func _run_test() -> void:
 			return
 		api.multiplayer_peer = peer
 		await create_timer(5.0).timeout
-		if not connection_seen:
-			push_error("ENet smoke server did not observe a client connection.")
+		if not connection_seen or not root.has_meta("network_probe_ping"):
+			push_error("ENet server did not receive the client's RPC ping.")
 			quit(1)
 			return
 		api.multiplayer_peer = OfflineMultiplayerPeer.new()
@@ -41,8 +46,8 @@ func _run_test() -> void:
 			return
 		api.multiplayer_peer = peer
 		await create_timer(4.0).timeout
-		if not connection_seen:
-			push_error("ENet smoke client did not connect to the local server.")
+		if not connection_seen or not root.has_meta("network_probe_pong"):
+			push_error("ENet client did not complete the server RPC round trip.")
 			quit(1)
 			return
 		api.multiplayer_peer = OfflineMultiplayerPeer.new()
@@ -57,6 +62,7 @@ func _on_peer_connected(_peer_id: int) -> void:
 
 func _on_connected_to_server() -> void:
 	connection_seen = true
+	probe.rpc_id(1, "ping")
 
 func _on_connection_failed() -> void:
 	connection_seen = false
