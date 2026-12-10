@@ -11,6 +11,7 @@ var player_spawner: MultiplayerSpawner
 var address_input: LineEdit
 var name_input: LineEdit
 var profile_label: Label
+var cosmetic_label: Label
 var action_button: Button
 var checkpoint_index: int = 0
 var race_checkpoint_index: int = 0
@@ -392,6 +393,12 @@ func _build_hud() -> void:
 	name_input.max_length = 16
 	root.add_child(name_input)
 	_add_ui_button(root, "SAVE NAME", Vector2(1000, 58), Vector2(120, 36), _save_display_name)
+	cosmetic_label = Label.new()
+	cosmetic_label.position = Vector2(800, 104)
+	cosmetic_label.size = Vector2(190, 30)
+	cosmetic_label.add_theme_font_size_override("font_size", 14)
+	root.add_child(cosmetic_label)
+	_add_ui_button(root, "NEXT OUTFIT", Vector2(1000, 100), Vector2(120, 34), _cycle_cosmetic)
 
 	var subtitle := Label.new()
 	subtitle.text = "RUSH CENTRAL  /  PLAYABLE PROTOTYPE"
@@ -500,6 +507,19 @@ func _refresh_profile() -> void:
 		profile_label.text = ProfileManager.get_profile_summary()
 	if name_input != null:
 		name_input.text = str(ProfileManager.profile.get("display_name", "Rusher"))
+	if cosmetic_label != null:
+		cosmetic_label.text = ProfileManager.get_cosmetic_summary()
+	if is_instance_valid(player):
+		player.apply_appearance()
+
+func _cycle_cosmetic() -> void:
+	if NetSession.is_online():
+		_on_session_status_changed("Team colors are fixed during Goal Rush. Personal outfits apply in solo activities.")
+		return
+	var cosmetic_id := ProfileManager.cycle_cosmetic()
+	if is_instance_valid(player):
+		player.apply_appearance()
+	_on_session_status_changed("Outfit equipped: " + ProfileManager.get_cosmetic_display_name(cosmetic_id))
 
 func _save_display_name() -> void:
 	if not ProfileManager.set_display_name(name_input.text):
