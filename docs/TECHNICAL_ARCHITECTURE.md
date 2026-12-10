@@ -15,8 +15,9 @@ Android / PC Client
 Authoritative Match Session
   ├── Player/session state
   ├── Server-side movement simulation
-  ├── Activity rules, scoring, results (next implementation stage)
-  └── Server-side anti-cheat validation (future)
+  ├── Goal Rush ball simulation and kick-distance validation
+  ├── Goal scoring and match-end state
+  └── Future: authoritative race/arena rules and anti-cheat validation
               |
               v
 Persistence boundary (later)
@@ -34,7 +35,8 @@ Persistence boundary (later)
 - The server simulates player movement.
 - Clients send movement/jump/sprint input; the server checks the RPC sender against the player's peer ID.
 - The server sends position/velocity snapshots at approximately 20 updates per second.
-- The current checkpoint timer is local prototype logic and must not be treated as competitive server-validated scoring.
+- Goal Rush assigns teams by peer ID parity, validates kick requests against server-side player positions, simulates the ball on the server, and replicates score and ball state.
+- Rush Arena checkpoint scoring and Rush Racing remain local-only prototypes.
 - The current implementation has passed Godot headless import and main-scene boot checks. Separate-device LAN verification is still outstanding.
 
 ## Session target
