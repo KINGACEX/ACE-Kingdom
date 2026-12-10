@@ -54,6 +54,11 @@ func _process(delta: float) -> void:
 			hud_label.text = "GOAL RUSH COMPLETE — BLUE %d : RED %d." % [sports_blue_score, sports_red_score]
 			if NetSession.is_online():
 				rpc("sync_sports_end", sports_blue_score, sports_red_score)
+		elif active_mode == "race" and elapsed >= RACE_SESSION_SECONDS and (not NetSession.is_online() or multiplayer.is_server()):
+			activity_active = false
+			hud_label.text = "HOVER-POD CIRCUIT TIME LIMIT — match ended."
+			if NetSession.is_online():
+				rpc("sync_race_end", 0, elapsed)
 
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(sports_ball):
@@ -160,6 +165,8 @@ func _on_peer_disconnected(peer_id: int) -> void:
 			departed_vehicle.queue_free()
 	race_progress.erase(peer_id)
 	race_finish_times.erase(peer_id)
+	if multiplayer.is_server() and active_mode == "race" and not race_progress.is_empty() and race_finish_times.size() >= race_progress.size():
+		_finish_race_match()
 	_on_session_status_changed("Player %d left the session." % peer_id)
 
 func _on_connected_to_server() -> void:
@@ -618,11 +625,20 @@ func _return_to_hub() -> void:
 	hud_label.text = "Welcome to Rush Central. Choose an activity from the menu."
 
 func _move_players_to_hub() -> void:
+	for child in vehicles_container.get_children():
+		child.queue_free()
+	vehicle = null
+	race_progress.clear()
+	race_finish_times.clear()
 	var slot := 0
 	for child in players_container.get_children():
 		var hub_player := child as RushPlayer
 		if hub_player == null:
 			continue
+		hub_player.visible = true
+		hub_player.set_physics_process(true)
+		hub_player.collision_layer = 1
+		hub_player.collision_mask = 1
 		hub_player.global_position = Vector3(float((slot % 5) - 2) * 2.0, 0.2, 66.0 + float(slot / 5) * 2.0)
 		hub_player.rotation.y = 0.0
 		hub_player.velocity = Vector3.ZERO
@@ -645,6 +661,16 @@ func request_return_to_hub() -> void:
 func sync_return_to_hub() -> void:
 	active_mode = ""
 	activity_active = false
+	vehicle = null
+	race_progress.clear()
+	race_finish_times.clear()
+	for child in players_container.get_children():
+		var hub_player := child as RushPlayer
+		if hub_player != null:
+			hub_player.visible = true
+			hub_player.set_physics_process(true)
+			hub_player.collision_layer = 1
+			hub_player.collision_mask = 1
 	action_button.text = "JUMP"
 	progress_label.text = "RUSH CENTRAL  /  SELECT AN ACTIVITY"
 	hud_label.text = "Back in Rush Central. Choose an activity."
@@ -736,6 +762,7 @@ func _begin_race_match() -> void:
 	elapsed = 0.0
 	race_progress.clear()
 	race_finish_times.clear()
+	race_progress[multiplayer.get_unique_id()] = 0
 	for child in players_container.get_children():
 		var race_player := child as RushPlayer
 		if race_player == null:
@@ -818,6 +845,9 @@ func sync_race_reset() -> void:
 
 func _start_goal_rush() -> void:
 	if NetSession.is_online():
+		if active_mode == "race":
+			_on_session_status_changed("Return to Rush Central before switching from the hover-pod circuit.")
+			return
 		if multiplayer.is_server():
 			_begin_sports_match()
 			rpc("sync_sports_match_start")
@@ -974,17 +1004,22 @@ func _reset_sports_ball() -> void:
 	sports_ball.sleeping = true
 
 func _reset_run() -> void:
-	if is_instance_valid(vehicle):
-		vehicle.position = Vector3(48, 0.05, 17)
-		vehicle.rotation = Vector3.ZERO
-		vehicle.velocity = Vector3.ZERO
-		vehicle.current_speed = 0.0
+	if active_mode == "race":
+		if NetSession.is_online() and not multiplayer.is_server():
+			_on_session_status_changed("The host controls the live circuit reset.")
+			return
+		_place_race_vehicles()
+		for peer_id in race_progress.keys():
+			race_progress[peer_id] = 0
+		race_finish_times.clear()
 		race_checkpoint_index = 0
 		elapsed = 0.0
 		activity_active = false
-		hud_label.text = "Race reset. Press RUSH RACE to start a new circuit."
+		hud_label.text = "Hover circuit reset. Press RUSH RACE to start again."
 		timer_label.text = "TIME  00:00.0"
-		_update_progress()
+		progress_label.text = "RACE GATES  0 / %d" % RACE_CHECKPOINT_TOTAL
+		if NetSession.is_online():
+			rpc("sync_race_reset")
 		return
 	if active_mode == "sports":
 		if NetSession.is_online() and not multiplayer.is_server():
@@ -1032,21 +1067,47 @@ func _on_checkpoint_entered(body: Node3D, index: int) -> void:
 			ProfileManager.unlock_achievement("first_course_complete")
 
 func _on_race_checkpoint_entered(body: Node3D, index: int) -> void:
-	if body != vehicle or not activity_active or active_mode != "race":
+	var pod := body as RushHoverPod
+	if pod == null or not activity_active or active_mode != "race":
 		return
-	if index != race_checkpoint_index:
+	if NetSession.is_online() and not multiplayer.is_server():
 		return
-	race_checkpoint_index += 1
-	_update_progress()
-	if race_checkpoint_index >= RACE_CHECKPOINT_TOTAL:
-		activity_active = false
-		hud_label.text = "VELOCITY COAST CIRCUIT COMPLETE — %s seconds." % _format_time(elapsed)
+	var peer_id := pod.player_id
+	var expected_index := int(race_progress.get(peer_id, 0))
+	if index != expected_index:
+		return
+	var next_index := expected_index + 1
+	race_progress[peer_id] = next_index
+	if not NetSession.is_online() or peer_id == multiplayer.get_unique_id():
+		race_checkpoint_index = next_index
+		_update_progress()
+	if NetSession.is_online():
+		rpc("sync_race_progress", peer_id, next_index)
+	if next_index >= RACE_CHECKPOINT_TOTAL:
+		race_finish_times[peer_id] = elapsed
+		if not NetSession.is_online() or race_finish_times.size() >= race_progress.size():
+			_finish_race_match()
+
+func _finish_race_match() -> void:
+	var winner_id: int = 0
+	var best_time: float = INF
+	for key in race_finish_times.keys():
+		var finish_time := float(race_finish_times[key])
+		if finish_time < best_time:
+			best_time = finish_time
+			winner_id = int(key)
+	activity_active = false
+	if NetSession.is_online():
+		rpc("sync_race_end", winner_id, best_time)
+	else:
+		hud_label.text = "VELOCITY COAST HOVER CIRCUIT COMPLETE — %s seconds." % _format_time(best_time)
 		ProfileManager.award_xp(150)
 		ProfileManager.unlock_achievement("first_race_complete")
 
 func _update_progress() -> void:
 	if active_mode == "race":
-		progress_label.text = "RACE GATES  %d / %d" % [race_checkpoint_index, RACE_CHECKPOINT_TOTAL]
+		var local_progress := int(race_progress.get(multiplayer.get_unique_id(), race_checkpoint_index))
+		progress_label.text = "RACE GATES  %d / %d" % [local_progress, RACE_CHECKPOINT_TOTAL]
 	elif active_mode == "sports":
 		progress_label.text = "BLUE  %d  :  %d  RED" % [sports_blue_score, sports_red_score]
 	else:
