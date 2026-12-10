@@ -2,21 +2,21 @@
 
 ## High-level shape
 
-ACE RUSHVERSE is designed as a client game plus an authoritative session host. The initial prototype may use a listen-server workflow for development; competitive/public sessions should move to dedicated authoritative servers before public release.
+ACE RUSHVERSE is designed as a client game plus an authoritative session host. The initial prototype uses a listen-server workflow for development; competitive/public sessions should move to dedicated authoritative servers before public release.
 
 ```text
 Android / PC Client
   ├── Presentation: UI, camera, audio, input
-  ├── Gameplay: movement prediction, activity presentation
-  ├── Network client: session join, input/state messages
+  ├── Gameplay: movement input and activity presentation
+  ├── Network client: LAN session join, input/state messages
   └── Local cache: settings and non-sensitive preferences
               |
               v
 Authoritative Match Session
   ├── Player/session state
-  ├── Movement and activity validation
-  ├── Match rules, scoring, results
-  └── Server-side anti-cheat validation
+  ├── Server-side movement simulation
+  ├── Activity rules, scoring, results (next implementation stage)
+  └── Server-side anti-cheat validation (future)
               |
               v
 Persistence boundary (later)
@@ -25,15 +25,17 @@ Persistence boundary (later)
   └── Match history and moderation records
 ```
 
-## Initial networking
+## Initial networking implementation
 
-- Use Godot's high-level multiplayer API with ENet for the first prototype.
-- Start with host/client sessions for development and LAN testing.
-- Keep gameplay-critical state authoritative on the host.
-- Clients send input intent; the host validates and simulates competitive outcomes.
-- Replicate compact state snapshots at a controlled rate.
-- Separate session transport from gameplay rules so a dedicated server can replace a listen server later.
-- Do not expose player IP addresses or private account data in UI/logging.
+- Godot high-level multiplayer API with ENet.
+- LAN host/client workflow on UDP port 24560.
+- Maximum of 11 remote clients configured, allowing a host plus up to 11 remote players (12 total session target).
+- MultiplayerSpawner creates player instances across peers.
+- The server simulates player movement.
+- Clients send movement/jump/sprint input; the server checks the RPC sender against the player's peer ID.
+- The server sends position/velocity snapshots at approximately 20 updates per second.
+- The current checkpoint timer is local prototype logic and must not be treated as competitive server-validated scoring.
+- The current implementation has passed Godot headless import and main-scene boot checks. Separate-device LAN verification is still outstanding.
 
 ## Session target
 
