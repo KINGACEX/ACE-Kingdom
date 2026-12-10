@@ -12,7 +12,7 @@ This repository contains the game project, engineering documentation, and verifi
 - **Target:** Android first; PC later
 - **Visual direction:** high-quality stylized 3D
 - **Initial engine:** Godot 4.7.2 stable (provisional production baseline; see [engine decision](docs/ENGINE_DECISION.md))
-- **Initial networking:** LAN host/join using Godot high-level multiplayer and ENet; player movement and Goal Rush ball/score authority are implemented in code but require multi-device validation
+- **Initial networking:** LAN host/join using Godot high-level multiplayer and ENet; client-predicted player movement and Goal Rush ball/score authority are implemented in code but require multi-device validation
 - **Initial infrastructure:** free and open-source; self-hosted development/test sessions before any paid service
 - **MVP:** Rush Central, 8–12 player target, racing, in-game obstacle competition, team sports, player profile/progression, cosmetics, mobile-first UI
 - **Long-term vision:** all six activity categories—Rush Racing, Rush Arena, Rush Sports, Rush Adventures, Rush Creator, and Rush Social.
@@ -24,7 +24,7 @@ This repository contains the game project, engineering documentation, and verifi
 - **Rush Racing:** a stylized arcade vehicle and five-gate circuit with a return-to-start finish condition.
 - **Rush Sports / Goal Rush:** two teams, two goals, server-validated kick requests, server-simulated ball movement, replicated scores, and match-end conditions.
 - **Player foundation:** local display name, XP, achievements, local profile persistence, and three free visual outfits with XP-based unlocks.
-- **Multiplayer foundation:** LAN host/join, player spawning, server-side movement simulation, and periodic state replication.
+- **Multiplayer foundation:** LAN host/join, player spawning, server-side movement simulation, client-side prediction, and periodic state replication.
 - **Automated checks:** Godot 4.7.2 project import/script parse, 120-frame main-scene boot, and local ENet RPC round-trip in GitHub Actions.
 
 ## Verification still required
