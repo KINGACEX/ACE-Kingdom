@@ -246,16 +246,37 @@ func _add_sports_goal(goal_name: String, goal_position: Vector3, scoring_team: i
 func _build_hub() -> void:
 	_add_box("Rush Central Plaza", Vector3(0, -0.5, 55), Vector3(42, 1, 42), Color(0.045, 0.11, 0.18))
 	_add_visual_box("Hub Central Deck", Vector3(0, 0.025, 55), Vector3(32, 0.05, 32), Color(0.08, 0.2, 0.29))
-	_add_hub_portal("Arena Portal", -10.0, Color(0.05, 0.7, 0.95))
-	_add_hub_portal("Racing Portal", 0.0, Color(1.0, 0.48, 0.08))
-	_add_hub_portal("Sports Portal", 10.0, Color(0.08, 0.85, 0.48))
+	_add_hub_portal("Arena Portal", -10.0, Color(0.05, 0.7, 0.95), "arena")
+	_add_hub_portal("Racing Portal", 0.0, Color(1.0, 0.48, 0.08), "racing")
+	_add_hub_portal("Sports Portal", 10.0, Color(0.08, 0.85, 0.48), "sports")
 	_add_visual_box("Hub Spawn Marker", Vector3(0, 0.06, 66), Vector3(5, 0.08, 5), Color(0.28, 0.58, 0.72))
 
-func _add_hub_portal(portal_name: String, center_x: float, tint: Color) -> void:
+func _add_hub_portal(portal_name: String, center_x: float, tint: Color, activity_id: String) -> void:
 	_add_box(portal_name + " Left Frame", Vector3(center_x - 1.7, 2.2, 42), Vector3(0.35, 4.4, 0.55), tint)
 	_add_box(portal_name + " Right Frame", Vector3(center_x + 1.7, 2.2, 42), Vector3(0.35, 4.4, 0.55), tint)
 	_add_box(portal_name + " Top Frame", Vector3(center_x, 4.25, 42), Vector3(3.75, 0.35, 0.55), tint)
 	_add_visual_box(portal_name + " Portal Surface", Vector3(center_x, 2.2, 42.28), Vector3(2.9, 3.7, 0.06), tint)
+	var trigger := Area3D.new()
+	trigger.name = portal_name.replace(" ", "") + "Trigger"
+	trigger.position = Vector3(center_x, 2.2, 42.5)
+	var trigger_collision := CollisionShape3D.new()
+	var trigger_shape := BoxShape3D.new()
+	trigger_shape.size = Vector3(3.4, 4.5, 1.2)
+	trigger_collision.shape = trigger_shape
+	trigger.add_child(trigger_collision)
+	trigger.body_entered.connect(_on_hub_portal_entered.bind(activity_id))
+	add_child(trigger)
+
+func _on_hub_portal_entered(body: Node3D, activity_id: String) -> void:
+	if body != player or active_mode != "":
+		return
+	match activity_id:
+		"arena":
+			_start_run()
+		"racing":
+			_start_race()
+		"sports":
+			_start_goal_rush()
 
 func _add_box(box_name: String, box_position: Vector3, box_size: Vector3, tint: Color) -> void:
 	var body := StaticBody3D.new()
