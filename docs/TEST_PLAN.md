@@ -11,6 +11,14 @@ The GitHub Actions workflow downloads the pinned Godot 4.7.2 stable binary and r
 
 A passing CI run confirms these automated checks only. It does not prove the full game works on Android or across separate devices.
 
+## Hub checks
+
+- Start Solo and confirm the player appears in Rush Central.
+- Confirm the plaza, three decorative portal frames, and activity selection buttons appear.
+- Start each activity and confirm the correct area loads.
+- Use HUB to return from an activity.
+- In a LAN session, confirm HUB returns all connected players to the plaza without closing the session.
+
 ## Solo activity checks
 
 ### Rush Arena
@@ -31,12 +39,15 @@ A passing CI run confirms these automated checks only. It does not prove the ful
 - Reset and repeat.
 
 ### Rush Sports — Goal Rush
-- Start Goal Rush in Solo mode.
-- Confirm the player appears on the Blue side and the ball starts at midfield.
+- Start Goal Rush in Solo mode or through a LAN host.
+- Confirm Blue and Red players spawn on opposite sides.
+- Confirm the ball starts at midfield.
 - Move close enough to the ball and use KICK.
-- Confirm a goal is counted only when the ball enters the scoring area.
+- Confirm the server rejects kick requests made from too far away.
+- Confirm a goal is counted only when the ball enters the correct scoring area.
+- Confirm both clients see the same score.
 - Score five goals or let the two-minute session expire.
-- Confirm reset behavior.
+- Confirm reset and return-to-hub behavior.
 
 ## LAN multiplayer checks
 
@@ -44,16 +55,17 @@ Use two devices on the same trusted local network. The current development sessi
 
 1. Start the game on Device A and select **HOST LAN**.
 2. Start the game on Device B, enter Device A's LAN IP, and select **JOIN LAN**.
-3. Confirm both players appear and have different team colors.
+3. Confirm both players appear in Rush Central and have different team colors.
 4. On both devices, test movement and confirm remote player positions update.
 5. Start **GOAL RUSH** from either device.
 6. Confirm the host starts the match for both clients.
-7. Confirm Blue and Red team placement.
+7. Confirm Blue and Red team placement and facing direction.
 8. Test kick requests from both clients; the host must reject a kick if the player is too far from the ball.
 9. Score at both ends and confirm the same score appears on both devices.
 10. Test a player joining after a match has started.
-11. Disconnect one client and confirm the remaining session continues.
-12. Repeat with more clients only after the two-device test passes.
+11. Use HUB and confirm both players return to Rush Central while the LAN session remains open.
+12. Disconnect one client and confirm the remaining session continues.
+13. Repeat with more clients only after the two-device test passes.
 
 Do not expose the host to the public internet. This is a LAN development test, not public matchmaking.
 
@@ -75,6 +87,7 @@ Do not expose the host to the public internet. This is a LAN development test, n
 | Main scene 120-frame headless boot | PASS | GitHub Actions |
 | Local ENet connection and RPC ping/pong | PASS | GitHub Actions |
 | Solo movement and activity completion | NOT TESTED | Requires interactive play |
+| Rush Central hub transitions | NOT TESTED | Requires interactive play |
 | Two-device LAN player replication | NOT TESTED | Requires two devices |
 | Goal Rush multiplayer scoring | NOT TESTED | Requires two devices |
 | 8–12 player load test | NOT TESTED | Requires controlled test clients |
