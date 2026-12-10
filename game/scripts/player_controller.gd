@@ -21,12 +21,20 @@ func setup_player(id: int) -> void:
 	var camera := get_node_or_null("CameraPivot/Camera3D") as Camera3D
 	if camera != null:
 		camera.current = player_id == multiplayer.get_unique_id()
+	apply_appearance()
+
+func apply_appearance() -> void:
 	var visual := get_node_or_null("Visual") as MeshInstance3D
-	if visual != null:
-		var material := StandardMaterial3D.new()
+	if visual == null:
+		return
+	var material := StandardMaterial3D.new()
+	if NetSession.is_online():
 		material.albedo_color = Color(0.08, 0.42, 0.98) if team_id == 0 else Color(0.96, 0.24, 0.16)
-		material.roughness = 0.68
-		visual.material_override = material
+	else:
+		var cosmetic_id := str(ProfileManager.profile.get("equipped_cosmetic", "rush_blue"))
+		material.albedo_color = ProfileManager.get_cosmetic_color(cosmetic_id)
+	material.roughness = 0.68
+	visual.material_override = material
 
 func set_touch_move(value: Vector2) -> void:
 	touch_move = value.limit_length(1.0)
