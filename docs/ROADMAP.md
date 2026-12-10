@@ -25,7 +25,8 @@ The approved target is the complete proposed MVP. Delivery is staged so every ph
 - [x] LAN host/join flow using ENet.
 - [x] Player spawning through MultiplayerSpawner.
 - [x] Server-side player movement simulation and input sender validation.
-- [x] Periodic authoritative player state snapshots.
+- [x] Client-side prediction and authoritative state correction for players.
+- [x] Multiplayer hover-pod spawning, input validation, and state replication.
 - [x] Goal Rush server-side kick proximity validation, ball simulation, score replication, and match end conditions (implementation only).
 - [x] Automated local ENet client/server connection and reliable RPC round-trip.
 - [ ] Repeatable two-device LAN test.
@@ -36,11 +37,10 @@ The approved target is the complete proposed MVP. Delivery is staged so every ph
 
 ## Phase 3 — Three complete MVP activities
 - [x] Rush Arena local checkpoint-course prototype.
-- [x] Rush Racing solo arcade-vehicle circuit prototype.
+- [x] Rush Racing fictional hover-pod circuit with LAN gate-scoring logic.
 - [x] Rush Sports Blue-versus-Red Goal Rush prototype with server-authoritative ball/scoring logic.
 - [ ] Server-authoritative Rush Arena match scoring.
-- [ ] Multiplayer vehicle replication and race scoring.
-- [ ] Multi-device Goal Rush validation, reconnect handling, and gameplay tuning.
+- [ ] Multi-device hover-pod race and Goal Rush validation, reconnect handling, and gameplay tuning.
 - [ ] Unified match start/end/results, rematch, and return-to-hub flow.
 
 **Exit gate:** all three activities are playable end-to-end, tested with real clients, and produce server-validated results.
