@@ -2,7 +2,7 @@
 
 ## Current slice
 
-This is the first playable movement/obstacle-course slice. It is not yet the complete multiplayer MVP.
+The current build contains a procedural 3D obstacle-course blockout, playable character movement, touch-control UI, and an initial LAN networking test path. It is not yet the complete multiplayer MVP.
 
 ## Requirements
 
@@ -16,15 +16,30 @@ This is the first playable movement/obstacle-course slice. It is not yet the com
 - **Space:** jump.
 - **Shift:** sprint.
 - **Touch UI:** directional controls and JUMP button.
-- **START RUN:** begin the checkpoint timer.
+- **PLAY SOLO:** enter local practice.
+- **HOST LAN:** host a local network session on UDP port 24560.
+- **JOIN LAN:** enter the host device's LAN IP address and connect.
+- **START RUN:** begin the local checkpoint timer.
 - **RESET:** return to the start.
+
+## LAN test notes
+
+1. Put both test devices on the same trusted local network.
+2. Run the game on the host device and select **HOST LAN**.
+3. On the second device, enter the host device's LAN IP address and select **JOIN LAN**.
+4. The current prototype uses ENet over UDP port 24560.
+5. The host simulates player movement; clients submit input and receive position/velocity snapshots.
+
+Use only a network you own or have permission to test. This is a local development feature, not a public matchmaking service.
 
 ## Current limitations
 
-- Single-player prototype; networking is not implemented in this slice.
+- Multiplayer code has passed project import and scene-boot checks, but two-device LAN behavior has not yet been independently verified.
+- Checkpoint timer/scoring remains local prototype logic and is not yet server-authoritative.
+- No dedicated server deployment or public matchmaking.
 - Temporary primitive geometry and capsule character.
-- One checkpoint course; racing vehicles and team sports are not implemented yet.
-- No profile persistence, progression backend, or public matchmaking.
+- One obstacle course; vehicle racing and team sports are not implemented yet.
+- No profile persistence, progression backend, or public social features.
 - Touch layout is an initial implementation and still requires real-device testing.
 
 Do not treat these limitations as MVP completion. Follow the repository roadmap and update this file as verified features are added.
