@@ -36,3 +36,13 @@ jobs:
 
       - name: Boot main scene for 120 frames
         run: godot --headless --path game --quit-after 120
+
+      - name: Test local ENet client-server connection
+        shell: bash
+        run: |
+          set -e
+          godot --headless --path game --script res://tests/network_smoke.gd -- server &
+          SERVER_PID=$!
+          sleep 1
+          godot --headless --path game --script res://tests/network_smoke.gd -- client
+          wait "$SERVER_PID"
