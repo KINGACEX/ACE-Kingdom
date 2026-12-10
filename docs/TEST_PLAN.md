@@ -14,8 +14,11 @@ A passing CI run confirms these automated checks only. It does not prove the ful
 ## Hub checks
 
 - Start Solo and confirm the player appears in Rush Central.
-- Confirm the plaza, three decorative portal frames, and activity selection buttons appear.
-- Start each activity and confirm the correct area loads.
+- Confirm the plaza and three colored activity gates appear.
+- Walk through the Arena gate and confirm the checkpoint course starts.
+- Return to Rush Central and walk through the Racing gate.
+- Return to Rush Central and walk through the Sports gate.
+- Confirm the menu buttons provide the same activity-launch paths.
 - Use HUB to return from an activity.
 - In a LAN session, confirm HUB returns all connected players to the plaza without closing the session.
 
