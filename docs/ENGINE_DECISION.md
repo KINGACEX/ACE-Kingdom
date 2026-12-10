@@ -17,7 +17,7 @@ ACE RUSHVERSE is Android-first, multiplayer, stylized 3D, and being developed un
 
 **Costs and risks**
 - Unity is proprietary software; plan eligibility and terms must be tracked.
-- Unity Personal currently has a published USD $200,000 financial threshold over the most recent 12-month period. Recheck current terms before any commercial release or material funding change.
+- Unity Personal's current published financial threshold is USD $200,000 over the most recent 12-month period. Check the current terms before a commercial release or material funding change.
 - A large asset ecosystem does not mean assets are free or licensed for this project.
 - Multiplayer services and hosting must be evaluated separately; engine networking does not remove server and operations costs.
 
@@ -33,7 +33,7 @@ ACE RUSHVERSE is Android-first, multiplayer, stylized 3D, and being developed un
 - Smaller commercial asset and plugin ecosystem than Unity.
 - More custom engineering may be needed for production-scale online services, advanced vehicle systems, content pipelines, and large-scale creator tooling.
 - Godot's built-in networking is a foundation, not a complete hosted multiplayer platform.
-- Godot 4.8 is still a release candidate as of 10 December 2026; use the latest stable 4.7.x line for the first baseline rather than adopting an RC in production.
+- The selected baseline is the stable 4.7.2 release; do not move production builds to release candidates.
 
 ## Decision
 
@@ -66,3 +66,12 @@ Before locking the engine for the whole MVP, compare representative slices on eq
 - Total free-tooling requirements and licensing obligations.
 
 No paid asset, subscription, or hosted multiplayer service is required for this benchmark.
+
+## Official references
+
+- Godot MIT license: https://godotengine.org/license/
+- Godot high-level multiplayer documentation: https://docs.godotengine.org/en/stable/tutorials/networking/high_level_multiplayer.html
+- Unity Personal eligibility: https://unity.com/products/unity-personal
+- Unity Editor software terms: https://unity.com/legal/editor-terms-of-service/software
+
+Licensing and eligibility must be rechecked at the point of commercial release.
