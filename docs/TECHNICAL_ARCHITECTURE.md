@@ -33,7 +33,8 @@ Persistence boundary (later)
 - Maximum of 11 remote clients configured, allowing a host plus up to 11 remote players (12 total session target).
 - MultiplayerSpawner creates player instances across peers.
 - The server simulates player movement.
-- Clients send movement/jump/sprint input; the server checks the RPC sender against the player's peer ID.
+- Clients submit movement/jump/sprint input; the server checks the RPC sender against the player's peer ID.
+- The local client predicts its own movement and applies corrections from authoritative server snapshots; remote players interpolate toward snapshots.
 - The server sends position/velocity snapshots at approximately 20 updates per second.
 - Goal Rush assigns teams by peer ID parity, validates kick requests against server-side player positions, simulates the ball on the server, and replicates score and ball state.
 - Rush Arena checkpoint scoring and Rush Racing remain local-only prototypes.
