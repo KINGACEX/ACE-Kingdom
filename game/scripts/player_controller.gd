@@ -7,6 +7,7 @@ class_name RushPlayer
 @export var jump_velocity: float = 8.0
 
 var player_id: int = 1
+var team_id: int = 0
 var touch_move: Vector2 = Vector2.ZERO
 var jump_requested: bool = false
 var server_move_input: Vector2 = Vector2.ZERO
@@ -16,13 +17,14 @@ var state_sync_timer: float = 0.0
 
 func setup_player(id: int) -> void:
 	player_id = id
+	team_id = 0 if id % 2 == 1 else 1
 	var camera := get_node_or_null("CameraPivot/Camera3D") as Camera3D
 	if camera != null:
 		camera.current = player_id == multiplayer.get_unique_id()
 	var visual := get_node_or_null("Visual") as MeshInstance3D
 	if visual != null:
 		var material := StandardMaterial3D.new()
-		material.albedo_color = Color.from_hsv(fposmod(float(id) * 0.173, 1.0), 0.62, 0.95)
+		material.albedo_color = Color(0.08, 0.42, 0.98) if team_id == 0 else Color(0.96, 0.24, 0.16)
 		material.roughness = 0.68
 		visual.material_override = material
 
