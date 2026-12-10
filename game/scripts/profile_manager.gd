@@ -59,6 +59,13 @@ func award_xp(amount: int) -> void:
 	if NetSession.is_online() and not multiplayer.is_server():
 		return
 	profile["xp"] = maxi(0, int(profile.get("xp", 0)) + amount)
+	var unlocked: Array[String] = _string_array(profile.get("unlocked_cosmetics", ["rush_blue"]))
+	var total_xp: int = int(profile["xp"])
+	if total_xp >= 100 and not unlocked.has("mint_wave"):
+		unlocked.append("mint_wave")
+	if total_xp >= 250 and not unlocked.has("violet_flash"):
+		unlocked.append("violet_flash")
+	profile["unlocked_cosmetics"] = unlocked
 	save_profile()
 
 func unlock_achievement(achievement_id: String) -> void:
@@ -77,6 +84,39 @@ func equip_cosmetic(cosmetic_id: String) -> bool:
 		return false
 	profile["equipped_cosmetic"] = cosmetic_id
 	return save_profile()
+
+func cycle_cosmetic() -> String:
+	var unlocked: Array = profile.get("unlocked_cosmetics", [])
+	if unlocked.is_empty():
+		return "rush_blue"
+	var current_id := str(profile.get("equipped_cosmetic", "rush_blue"))
+	var current_index := unlocked.find(current_id)
+	var next_index := (current_index + 1) % unlocked.size()
+	var next_id := str(unlocked[next_index])
+	equip_cosmetic(next_id)
+	return next_id
+
+func get_cosmetic_color(cosmetic_id: String) -> Color:
+	match cosmetic_id:
+		"mint_wave":
+			return Color(0.08, 0.85, 0.58)
+		"violet_flash":
+			return Color(0.62, 0.28, 0.98)
+		_:
+			return Color(0.08, 0.42, 0.98)
+
+func get_cosmetic_display_name(cosmetic_id: String) -> String:
+	match cosmetic_id:
+		"mint_wave":
+			return "Mint Wave"
+		"violet_flash":
+			return "Violet Flash"
+		_:
+			return "Rush Blue"
+
+func get_cosmetic_summary() -> String:
+	var cosmetic_id := str(profile.get("equipped_cosmetic", "rush_blue"))
+	return "OUTFIT  " + get_cosmetic_display_name(cosmetic_id)
 
 func get_profile_summary() -> String:
 	var achievements: Array = profile.get("achievements", [])
