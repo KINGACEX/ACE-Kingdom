@@ -1,59 +1,62 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/vehicle_controller.gd" id="1_vehicle"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_body"]
-size = Vector3(1.9, 0.65, 3.4)
+size = Vector3(1.9, 0.45, 3.0)
 
-[sub_resource type="BoxMesh" id="BoxMesh_cabin"]
-size = Vector3(1.35, 0.62, 1.55)
+[sub_resource type="BoxMesh" id="BoxMesh_canopy"]
+size = Vector3(1.1, 0.55, 1.2)
 
-[sub_resource type="BoxShape3D" id="BoxShape_vehicle"]
-size = Vector3(1.9, 1.35, 3.4)
+[sub_resource type="BoxShape3D" id="BoxShape_hover_pod"]
+size = Vector3(1.8, 0.7, 2.8)
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_wheel"]
-top_radius = 0.38
-bottom_radius = 0.38
-height = 0.24
-radial_segments = 16
+[sub_resource type="SphereMesh" id="SphereMesh_hover_pod"]
+radius = 0.28
+height = 0.56
+radial_segments = 12
+rings = 6
 
-[node name="RushVehicle" type="CharacterBody3D"]
+[sub_resource type="BoxMesh" id="BoxMesh_energy_skid"]
+size = Vector3(1.3, 0.12, 2.3)
+
+[node name="RushHoverPod" type="CharacterBody3D"]
 script = ExtResource("1_vehicle")
 
 [node name="Body" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.8, 0)
+position = Vector3(0, 0.3, 0)
 mesh = SubResource("BoxMesh_body")
 
-[node name="Cabin" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.35, -0.15)
-mesh = SubResource("BoxMesh_cabin")
+[node name="Canopy" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.72, -0.15)
+mesh = SubResource("BoxMesh_canopy")
 
-[node name="WheelFrontLeft" type="MeshInstance3D" parent="."]
-position = Vector3(-0.98, 0.42, -1.05)
-rotation = Vector3(0, 0, 1.5708)
-mesh = SubResource("CylinderMesh_wheel")
+[node name="HoverPodFrontLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-0.72, 0.0, -1.0)
+mesh = SubResource("SphereMesh_hover_pod")
 
-[node name="WheelFrontRight" type="MeshInstance3D" parent="."]
-position = Vector3(0.98, 0.42, -1.05)
-rotation = Vector3(0, 0, 1.5708)
-mesh = SubResource("CylinderMesh_wheel")
+[node name="HoverPodFrontRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.72, 0.0, -1.0)
+mesh = SubResource("SphereMesh_hover_pod")
 
-[node name="WheelRearLeft" type="MeshInstance3D" parent="."]
-position = Vector3(-0.98, 0.42, 1.05)
-rotation = Vector3(0, 0, 1.5708)
-mesh = SubResource("CylinderMesh_wheel")
+[node name="HoverPodRearLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-0.72, 0.0, 1.0)
+mesh = SubResource("SphereMesh_hover_pod")
 
-[node name="WheelRearRight" type="MeshInstance3D" parent="."]
-position = Vector3(0.98, 0.42, 1.05)
-rotation = Vector3(0, 0, 1.5708)
-mesh = SubResource("CylinderMesh_wheel")
+[node name="HoverPodRearRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.72, 0.0, 1.0)
+mesh = SubResource("SphereMesh_hover_pod")
+
+[node name="EnergySkid" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.35, 0)
+mesh = SubResource("BoxMesh_energy_skid")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
-position = Vector3(0, 0.7, 0)
-shape = SubResource("BoxShape_vehicle")
+position = Vector3(0, 0.3, 0)
+shape = SubResource("BoxShape_hover_pod")
 
 [node name="CameraPivot" type="Node3D" parent="."]
-position = Vector3(0, 1.5, 0)
+position = Vector3(0, 1.0, 0)
 
 [node name="Camera3D" type="Camera3D" parent="CameraPivot"]
 position = Vector3(0, 2.5, 9.0)
