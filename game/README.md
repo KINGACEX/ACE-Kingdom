@@ -40,7 +40,7 @@ These are early gameplay slices, not the complete multiplayer MVP. Walking throu
 2. Run the game on the host device and select **HOST LAN**.
 3. On the second device, enter the host device's LAN IP address and select **JOIN LAN**.
 4. The current prototype uses ENet over UDP port 24560.
-5. The host simulates player movement and the Goal Rush ball; clients submit input and receive state/score updates.
+5. The host simulates player movement and the Goal Rush ball; clients predict their own movement, submit input, and receive authoritative corrections and score updates.
 6. Blue and Red teams are assigned by player ID parity.
 
 Use only a network you own or have permission to test. This is a local development feature, not a public matchmaking service.
