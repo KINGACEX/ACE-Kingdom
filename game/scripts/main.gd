@@ -5,6 +5,7 @@ const VEHICLE_SCENE: PackedScene = preload("res://scenes/vehicle.tscn")
 
 var player: RushPlayer
 var vehicle: RushVehicle
+var sports_ball: RigidBody3D
 var players_container: Node3D
 var player_spawner: MultiplayerSpawner
 var address_input: LineEdit
@@ -13,11 +14,14 @@ var profile_label: Label
 var action_button: Button
 var checkpoint_index: int = 0
 var race_checkpoint_index: int = 0
+var sports_score: int = 0
 var elapsed: float = 0.0
 var activity_active: bool = false
 var active_mode: String = ""
 var checkpoint_total: int = 5
 const RACE_CHECKPOINT_TOTAL: int = 5
+const SPORTS_SESSION_SECONDS: float = 120.0
+const SPORTS_GOAL_TARGET: int = 5
 
 var hud_label: Label
 var timer_label: Label
@@ -37,6 +41,9 @@ func _process(delta: float) -> void:
 	if activity_active:
 		elapsed += delta
 		timer_label.text = "TIME  " + _format_time(elapsed)
+		if active_mode == "sports" and elapsed >= SPORTS_SESSION_SECONDS:
+			activity_active = false
+			hud_label.text = "GOAL RUSH SESSION COMPLETE — %d goals scored." % sports_score
 
 func _setup_multiplayer() -> void:
 	players_container = Node3D.new()
@@ -141,6 +148,7 @@ func _build_arena() -> void:
 		_add_checkpoint(i, Vector3(0, 1.5, z_position))
 
 	_build_race_track()
+	_build_sports_field()
 
 func _build_race_track() -> void:
 	_add_box("Velocity Coast Ground", Vector3(48, -0.5, -12), Vector3(106, 1, 82), Color(0.07, 0.13, 0.19))
@@ -160,6 +168,52 @@ func _build_race_track() -> void:
 	_add_race_checkpoint(2, Vector3(48, 1.5, -42))
 	_add_race_checkpoint(3, Vector3(10, 1.5, -12))
 	_add_race_checkpoint(4, Vector3(48, 1.5, 17))
+
+func _build_sports_field() -> void:
+	_add_box("Champions Park Pitch", Vector3(170, -0.5, -12), Vector3(40, 1, 64), Color(0.07, 0.32, 0.2))
+	_add_visual_box("Pitch Centre Line", Vector3(170, 0.025, -12), Vector3(0.16, 0.05, 58), Color(0.82, 0.94, 0.83))
+	_add_visual_box("Goal Area Marking", Vector3(170, 0.03, -34), Vector3(18, 0.06, 0.16), Color(0.82, 0.94, 0.83))
+	_add_box("Pitch West Boundary", Vector3(149, 2, -12), Vector3(1, 4, 66), Color(0.08, 0.25, 0.3))
+	_add_box("Pitch East Boundary", Vector3(191, 2, -12), Vector3(1, 4, 66), Color(0.08, 0.25, 0.3))
+
+	_add_box("Goal Left Post", Vector3(165, 1.5, -40), Vector3(0.45, 3, 0.45), Color(0.92, 0.97, 1.0))
+	_add_box("Goal Right Post", Vector3(175, 1.5, -40), Vector3(0.45, 3, 0.45), Color(0.92, 0.97, 1.0))
+	_add_box("Goal Crossbar", Vector3(170, 3, -40), Vector3(10, 0.45, 0.45), Color(0.92, 0.97, 1.0))
+
+	var goal_area := Area3D.new()
+	goal_area.name = "GoalScoringArea"
+	goal_area.position = Vector3(170, 1.5, -40)
+	var goal_collision := CollisionShape3D.new()
+	var goal_shape := BoxShape3D.new()
+	goal_shape.size = Vector3(9, 3.2, 2.5)
+	goal_collision.shape = goal_shape
+	goal_area.add_child(goal_collision)
+	goal_area.body_entered.connect(_on_goal_entered)
+	add_child(goal_area)
+
+	sports_ball = RigidBody3D.new()
+	sports_ball.name = "GoalRushBall"
+	sports_ball.position = Vector3(170, 0.72, 3)
+	sports_ball.mass = 0.55
+	sports_ball.linear_damp = 0.55
+	sports_ball.angular_damp = 0.7
+	var ball_mesh := MeshInstance3D.new()
+	var sphere_mesh := SphereMesh.new()
+	sphere_mesh.radius = 0.62
+	sphere_mesh.height = 1.24
+	ball_mesh.mesh = sphere_mesh
+	var ball_material := StandardMaterial3D.new()
+	ball_material.albedo_color = Color(0.94, 0.97, 1.0)
+	ball_material.roughness = 0.32
+	ball_material.metallic = 0.08
+	ball_mesh.material_override = ball_material
+	sports_ball.add_child(ball_mesh)
+	var ball_collision := CollisionShape3D.new()
+	var ball_shape := SphereShape3D.new()
+	ball_shape.radius = 0.62
+	ball_collision.shape = ball_shape
+	sports_ball.add_child(ball_collision)
+	add_child(sports_ball)
 
 func _add_box(box_name: String, box_position: Vector3, box_size: Vector3, tint: Color) -> void:
 	var body := StaticBody3D.new()
@@ -296,7 +350,7 @@ func _build_hud() -> void:
 	root.add_child(progress_label)
 
 	hud_label = Label.new()
-	hud_label.text = "PLAY SOLO for local practice, or host/join a LAN session. Racing is currently a solo arcade prototype."
+	hud_label.text = "PLAY SOLO for local practice, or host/join a LAN session. Racing and Goal Rush are currently solo prototypes."
 	hud_label.position = Vector2(30, 148)
 	hud_label.size = Vector2(850, 54)
 	hud_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -307,7 +361,8 @@ func _build_hud() -> void:
 	_add_ui_button(root, "HOST LAN", Vector2(185, 212), Vector2(130, 46), _host_session)
 	_add_ui_button(root, "ARENA RUN", Vector2(325, 212), Vector2(145, 46), _start_run)
 	_add_ui_button(root, "RUSH RACE", Vector2(480, 212), Vector2(145, 46), _start_race)
-	_add_ui_button(root, "RESET", Vector2(635, 212), Vector2(110, 46), _reset_run)
+	_add_ui_button(root, "GOAL RUSH", Vector2(635, 212), Vector2(145, 46), _start_goal_rush)
+	_add_ui_button(root, "RESET", Vector2(790, 212), Vector2(110, 46), _reset_run)
 
 	address_input = LineEdit.new()
 	address_input.text = "127.0.0.1"
@@ -371,6 +426,8 @@ func _add_action_button(parent: Control) -> void:
 func _on_action_pressed() -> void:
 	if is_instance_valid(vehicle):
 		vehicle.request_brake()
+	elif active_mode == "sports":
+		_kick_sports_ball()
 	elif is_instance_valid(player):
 		player.request_jump()
 
@@ -445,6 +502,61 @@ func _start_race() -> void:
 	hud_label.text = "RUSH RACING — pass four route gates and return to the start line to finish the circuit."
 	_update_progress()
 
+func _start_goal_rush() -> void:
+	if NetSession.is_online():
+		_on_session_status_changed("Goal Rush is currently a solo prototype. Select PLAY SOLO to leave the LAN session first.")
+		return
+	NetSession.leave()
+	_clear_players()
+	await get_tree().process_frame
+	var sports_player := PLAYER_SCENE.instantiate() as RushPlayer
+	sports_player.name = "sports_player"
+	sports_player.setup_player(1)
+	players_container.add_child(sports_player)
+	player = sports_player
+	player.position = Vector3(170, 0.2, 15)
+	sports_score = 0
+	elapsed = 0.0
+	active_mode = "sports"
+	activity_active = true
+	action_button.text = "KICK"
+	_reset_sports_ball()
+	progress_label.text = "GOALS  0 / %d" % SPORTS_GOAL_TARGET
+	hud_label.text = "GOAL RUSH — move close to the ball and press KICK to send it toward the target. Score five goals or play for two minutes."
+
+func _kick_sports_ball() -> void:
+	if not is_instance_valid(player) or not is_instance_valid(sports_ball):
+		return
+	if player.global_position.distance_to(sports_ball.global_position) > 3.5:
+		hud_label.text = "Move closer to the ball before kicking."
+		return
+	var target := Vector3(170, 0.7, -40)
+	var direction := (target - sports_ball.global_position).normalized()
+	sports_ball.sleeping = false
+	sports_ball.apply_central_impulse(direction * 17.0 + Vector3.UP * 2.8)
+
+func _on_goal_entered(body: Node3D) -> void:
+	if body != sports_ball or active_mode != "sports" or not activity_active:
+		return
+	sports_score += 1
+	progress_label.text = "GOALS  %d / %d" % [sports_score, SPORTS_GOAL_TARGET]
+	ProfileManager.award_xp(40)
+	ProfileManager.unlock_achievement("first_goal_scored")
+	_reset_sports_ball()
+	if sports_score >= SPORTS_GOAL_TARGET:
+		activity_active = false
+		hud_label.text = "GOAL RUSH COMPLETE — %d goals in %s." % [sports_score, _format_time(elapsed)]
+
+func _reset_sports_ball() -> void:
+	if not is_instance_valid(sports_ball):
+		return
+	sports_ball.freeze = true
+	sports_ball.global_position = Vector3(170, 0.72, 3)
+	sports_ball.linear_velocity = Vector3.ZERO
+	sports_ball.angular_velocity = Vector3.ZERO
+	sports_ball.freeze = false
+	sports_ball.sleeping = true
+
 func _reset_run() -> void:
 	if is_instance_valid(vehicle):
 		vehicle.position = Vector3(48, 0.05, 17)
@@ -457,6 +569,18 @@ func _reset_run() -> void:
 		hud_label.text = "Race reset. Press RUSH RACE to start a new circuit."
 		timer_label.text = "TIME  00:00.0"
 		_update_progress()
+		return
+	if active_mode == "sports":
+		sports_score = 0
+		elapsed = 0.0
+		activity_active = false
+		if is_instance_valid(player):
+			player.position = Vector3(170, 0.2, 15)
+			player.velocity = Vector3.ZERO
+		_reset_sports_ball()
+		progress_label.text = "GOALS  0 / %d" % SPORTS_GOAL_TARGET
+		timer_label.text = "TIME  00:00.0"
+		hud_label.text = "Goal Rush reset. Press GOAL RUSH to begin again."
 		return
 	if is_instance_valid(player):
 		player.position = Vector3(0, 0.2, 10)
@@ -499,6 +623,8 @@ func _on_race_checkpoint_entered(body: Node3D, index: int) -> void:
 func _update_progress() -> void:
 	if active_mode == "race":
 		progress_label.text = "RACE GATES  %d / %d" % [race_checkpoint_index, RACE_CHECKPOINT_TOTAL]
+	elif active_mode == "sports":
+		progress_label.text = "GOALS  %d / %d" % [sports_score, SPORTS_GOAL_TARGET]
 	else:
 		progress_label.text = "CHECKPOINTS  %d / %d" % [checkpoint_index, checkpoint_total]
 
