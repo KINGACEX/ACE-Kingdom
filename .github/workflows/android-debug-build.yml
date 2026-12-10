@@ -41,7 +41,11 @@ jobs:
           echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
           test -x "$SDKMANAGER"
+          set +e
           yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses
+          SDK_LICENSE_STATUS=${PIPESTATUS[1]}
+          set -e
+          test "$SDK_LICENSE_STATUS" -eq 0
           "$SDKMANAGER" --sdk_root="$ANDROID_HOME" \
             "platform-tools" \
             "build-tools;35.0.1" \
