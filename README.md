@@ -12,10 +12,18 @@ This repository contains the game project, engineering documentation, and verifi
 - **Target:** Android first; PC later
 - **Visual direction:** high-quality stylized 3D
 - **Initial engine:** Godot 4.7.2 stable (provisional production baseline; see [engine decision](docs/ENGINE_DECISION.md))
-- **Initial networking:** Godot high-level multiplayer / ENet prototype; server-authoritative design
+- **Initial networking:** LAN host/join prototype using Godot high-level multiplayer and ENet; server-authoritative player movement is implemented but needs multi-device validation
 - **Initial infrastructure:** free and open-source; self-hosted development/test sessions before any paid service
-- **MVP:** Rush Central, 8–12 player target, racing, parkour-style in-game obstacle competition, team sports, player profile/progression, cosmetics, mobile-first UI
+- **MVP:** Rush Central, 8–12 player target, racing, in-game obstacle competition, team sports, player profile/progression, cosmetics, mobile-first UI
 - **Long-term vision:** all six activity categories—Rush Racing, Rush Arena, Rush Sports, Rush Adventures, Rush Creator, and Rush Social.
+
+## Verified implementation
+
+- Godot 4.7.2 project imports and parses in headless CI.
+- Main scene boots for 120 frames in headless CI.
+- Procedural 3D obstacle-course blockout, player movement, jump/sprint, timer, ordered checkpoints, and touch-control UI are present.
+- LAN host/join controls, player spawning, input submission, and server-side movement simulation are implemented in code.
+- **Not yet verified:** two-device LAN session, real Android touch usability, Android export, performance, dedicated-server deployment, or full multiplayer match scoring.
 
 ## Project principles
 
@@ -23,7 +31,7 @@ This repository contains the game project, engineering documentation, and verifi
 2. Mobile-first performance and touch controls are requirements, not later polish.
 3. Build original characters, maps, sound, and mechanics; do not copy another game's protected assets or identity.
 4. No pay-to-win progression, gambling mechanics, or paid-credit dependency.
-5. Keep gameplay server-authoritative where competitive fairness matters.
+5. Keep gameplay-critical state authoritative on the server.
 6. Design social features with player privacy, reporting, moderation, and age-appropriate defaults.
 7. Never label a feature complete without reproducible verification.
 
@@ -38,7 +46,7 @@ This repository contains the game project, engineering documentation, and verifi
 
 ## Running the prototype
 
-The first Godot project slice is being built against Godot 4.7.2 stable. Open `game/project.godot` in Godot 4.7.2 and run the configured main scene. See the project README for current controls and test status.
+Open `game/project.godot` in Godot 4.7.2 stable and run the configured main scene. See [game/README.md](game/README.md) for controls and LAN test instructions.
 
 ## Scope and release policy
 
