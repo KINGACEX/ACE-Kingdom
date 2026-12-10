@@ -79,7 +79,8 @@ func _read_jump_input() -> bool:
 	return wants_jump
 
 func _simulate_authoritative_movement(delta: float) -> void:
-	var direction := Vector3(server_move_input.x, 0.0, server_move_input.y)
+	var local_direction := Vector3(server_move_input.x, 0.0, server_move_input.y)
+	var direction := (global_transform.basis * local_direction).normalized()
 	var current_speed := sprint_speed if server_sprint else walk_speed
 	var target_velocity := direction * current_speed
 
