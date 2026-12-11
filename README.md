@@ -25,11 +25,11 @@ This repository contains the game project, engineering documentation, and verifi
 - **Rush Sports / Goal Rush:** two teams, two goals, server-validated kick requests, server-simulated ball movement, replicated scores, and match-end conditions.
 - **Player foundation:** local display name, XP, achievements, local profile persistence, and three free visual outfits with XP-based unlocks.
 - **Multiplayer foundation:** LAN host/join, player and hover-pod spawning, server-side movement simulation, client-side prediction, periodic state replication, and server-validated Rush Arena, hover-pod race, and Goal Rush scoring logic.
-- **Automated checks:** Godot 4.7.2 project import/script parse, 120-frame main-scene boot, and local ENet RPC round-trip in GitHub Actions.
+- **Automated checks:** Godot 4.7.2 project import/script parse, 120-frame main-scene boot, solo activity smoke, two-process Arena/race/Goal Rush state-replication smoke, and local ENet RPC round-trip in GitHub Actions.
 
 ## Verification still required
 
-- Two-device LAN test of player movement, hover-pod racing, and Goal Rush.
+- Separate-physical-device LAN test of continuous player movement, hover-pod handling, and Goal Rush remains outstanding. The automated two-process test validates match start/result and score replication, not real-time movement quality.
 - 2/4/8/12-client load tests and disconnect/rejoin behavior.
 - Real Android touch usability, screen-layout, export, and performance validation.
 - Rush Arena checkpoint scoring is currently solo-only.
