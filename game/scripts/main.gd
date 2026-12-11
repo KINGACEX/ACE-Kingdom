@@ -870,8 +870,8 @@ func _place_arena_players() -> void:
 
 func _start_race() -> void:
 	if NetSession.is_online():
-		if active_mode == "sports":
-			_on_session_status_changed("Return to Rush Central before switching from Goal Rush.")
+		if active_mode == "sports" or active_mode == "arena":
+			_on_session_status_changed("Return to Rush Central before switching activities.")
 			return
 		if multiplayer.is_server():
 			_begin_race_match()
@@ -939,7 +939,7 @@ func _place_race_vehicles() -> void:
 func request_start_race_match() -> void:
 	if not multiplayer.is_server():
 		return
-	if active_mode == "sports":
+	if active_mode == "sports" or active_mode == "arena":
 		return
 	_begin_race_match()
 	rpc("sync_race_match_start")
@@ -998,8 +998,8 @@ func sync_race_reset() -> void:
 
 func _start_goal_rush() -> void:
 	if NetSession.is_online():
-		if active_mode == "race":
-			_on_session_status_changed("Return to Rush Central before switching from the hover-pod circuit.")
+		if active_mode == "race" or active_mode == "arena":
+			_on_session_status_changed("Return to Rush Central before switching activities.")
 			return
 		if multiplayer.is_server():
 			_begin_sports_match()
@@ -1078,6 +1078,8 @@ func _apply_sports_kick(kicker: RushPlayer) -> void:
 @rpc("any_peer", "reliable")
 func request_start_sports_match() -> void:
 	if not multiplayer.is_server():
+		return
+	if active_mode == "arena" or active_mode == "race":
 		return
 	_begin_sports_match()
 	rpc("sync_sports_match_start")
