@@ -1109,10 +1109,13 @@ func _finish_race_match() -> void:
 			best_time = finish_time
 			winner_id = int(key)
 	activity_active = false
+	if winner_id == 0:
+		hud_label.text = "HOVER-POD CIRCUIT TIME LIMIT — match ended."
+	else:
+		hud_label.text = "HOVER-POD CIRCUIT COMPLETE — PLAYER %d WINS IN %s." % [winner_id, _format_time(best_time)]
 	if NetSession.is_online():
 		rpc("sync_race_end", winner_id, best_time)
 	else:
-		hud_label.text = "VELOCITY COAST HOVER CIRCUIT COMPLETE — %s seconds." % _format_time(best_time)
 		ProfileManager.award_xp(150)
 		ProfileManager.unlock_achievement("first_race_complete")
 
