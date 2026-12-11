@@ -512,7 +512,7 @@ func _build_hud() -> void:
 	root.add_child(progress_label)
 
 	hud_label = Label.new()
-	hud_label.text = "PLAY SOLO for practice, or host/join a LAN session. Goal Rush supports team play over LAN; vehicle racing is solo-only for now."
+	hud_label.text = "PLAY SOLO for practice, or host/join a LAN session. Arena, hover-pod racing, and Goal Rush have LAN scoring prototypes; test with trusted devices."
 	hud_label.position = Vector2(30, 148)
 	hud_label.size = Vector2(850, 54)
 	hud_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
