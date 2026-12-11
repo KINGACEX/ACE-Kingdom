@@ -104,7 +104,7 @@ Do not expose the host to the public internet. This is a LAN development test, n
 |---|---|---|
 | Godot 4.7.2 project import and script parse | PASS | GitHub Actions |
 | Main scene 120-frame headless boot | PASS | GitHub Actions |
-| Solo Rush Central, race progression, Goal Rush scoring, and hub-return logic | PASS | GitHub Actions gameplay smoke test |
+| Solo Rush Central, Arena checkpoints, race progression, Goal Rush scoring, and hub-return logic | PASS | GitHub Actions gameplay smoke test |
 | Local ENet connection and RPC ping/pong | PASS | GitHub Actions |
 | Solo movement and activity completion | NOT TESTED | Requires interactive play |
 | Rush Central hub transitions | NOT TESTED | Requires interactive play |
