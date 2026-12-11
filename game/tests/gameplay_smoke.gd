@@ -18,6 +18,13 @@ func _run_gameplay_smoke() -> void:
 	await main_scene._start_solo()
 	_check(is_instance_valid(main_scene.player), "Solo player spawns in Rush Central.")
 
+	main_scene._start_run()
+	_check(main_scene.active_mode == "arena", "Rush Arena starts in solo mode.")
+	for arena_gate in range(main_scene.checkpoint_total):
+		main_scene._on_checkpoint_entered(main_scene.player, arena_gate)
+	_check(not main_scene.activity_active, "Passing all ordered Arena checkpoints completes the course.")
+	_check(main_scene.checkpoint_index == main_scene.checkpoint_total, "All Arena checkpoints are recorded.")
+
 	await main_scene._start_race()
 	_check(main_scene.active_mode == "race", "Rush Racing starts.")
 	_check(is_instance_valid(main_scene.vehicle), "Solo hover pod spawns.")
