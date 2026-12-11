@@ -29,7 +29,8 @@ The approved target is the complete proposed MVP. Delivery is staged so every ph
 - [x] Multiplayer hover-pod spawning, input validation, and state replication.
 - [x] Goal Rush server-side kick proximity validation, ball simulation, score replication, and match end conditions (implementation only).
 - [x] Automated local ENet client/server connection and reliable RPC round-trip.
-- [ ] Repeatable two-device LAN test.
+- [x] Two-process LAN integration smoke for Arena, hover-pod race, and Goal Rush state replication.
+- [ ] Repeatable two-physical-device LAN movement and gameplay test.
 - [ ] 2/4/8/12-client load tests.
 - [ ] Disconnect/rejoin and session recovery validation.
 
