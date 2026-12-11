@@ -1,5 +1,4 @@
 # ACE RUSHVERSE gameplay controller.
-# ACE RUSHVERSE gameplay controller.
 extends Node3D
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player.tscn")
@@ -21,6 +20,8 @@ var checkpoint_index: int = 0
 var race_checkpoint_index: int = 0
 var race_progress: Dictionary = {}
 var race_finish_times: Dictionary = {}
+var arena_progress: Dictionary = {}
+var arena_finish_times: Dictionary = {}
 var sports_blue_score: int = 0
 var sports_red_score: int = 0
 var sports_sync_timer: float = 0.0
@@ -30,6 +31,7 @@ var active_mode: String = ""
 var checkpoint_total: int = 5
 const RACE_CHECKPOINT_TOTAL: int = 5
 const RACE_SESSION_SECONDS: float = 180.0
+const ARENA_SESSION_SECONDS: float = 180.0
 const SPORTS_SESSION_SECONDS: float = 120.0
 const SPORTS_GOAL_TARGET: int = 5
 
@@ -51,7 +53,9 @@ func _process(delta: float) -> void:
 	if activity_active:
 		elapsed += delta
 		timer_label.text = "TIME  " + _format_time(elapsed)
-		if active_mode == "sports" and elapsed >= SPORTS_SESSION_SECONDS and (not NetSession.is_online() or multiplayer.is_server()):
+		if active_mode == "arena" and elapsed >= ARENA_SESSION_SECONDS and (not NetSession.is_online() or multiplayer.is_server()):
+			_finish_arena_match()
+		elif active_mode == "sports" and elapsed >= SPORTS_SESSION_SECONDS and (not NetSession.is_online() or multiplayer.is_server()):
 			activity_active = false
 			hud_label.text = "GOAL RUSH COMPLETE — BLUE %d : RED %d." % [sports_blue_score, sports_red_score]
 			if NetSession.is_online():
@@ -142,6 +146,13 @@ func _on_peer_connected(peer_id: int) -> void:
 			_place_sports_players()
 			rpc_id(peer_id, "sync_sports_match_start")
 			rpc_id(peer_id, "sync_sports_score", sports_blue_score, sports_red_score)
+		elif active_mode == "arena":
+			arena_progress[peer_id] = 0
+			var late_arena_player := players_container.get_node_or_null(str(peer_id)) as RushPlayer
+			if late_arena_player != null:
+				late_arena_player.global_position = Vector3(float((peer_id % 5) - 2) * 2.4, 0.2, 10.0 + float(peer_id / 5) * 2.4)
+				late_arena_player.velocity = Vector3.ZERO
+			rpc_id(peer_id, "sync_arena_match_start")
 		elif active_mode == "race":
 			race_progress[peer_id] = 0
 			var late_player := players_container.get_node_or_null(str(peer_id)) as RushPlayer
@@ -167,6 +178,10 @@ func _on_peer_disconnected(peer_id: int) -> void:
 			departed_vehicle.queue_free()
 	race_progress.erase(peer_id)
 	race_finish_times.erase(peer_id)
+	arena_progress.erase(peer_id)
+	arena_finish_times.erase(peer_id)
+	if multiplayer.is_server() and active_mode == "arena" and not arena_progress.is_empty() and arena_finish_times.size() >= arena_progress.size():
+		_finish_arena_match()
 	if multiplayer.is_server() and active_mode == "race" and not race_progress.is_empty() and race_finish_times.size() >= race_progress.size():
 		_finish_race_match()
 	_on_session_status_changed("Player %d left the session." % peer_id)
@@ -199,6 +214,8 @@ func _clear_players() -> void:
 			child.queue_free()
 	race_progress.clear()
 	race_finish_times.clear()
+	arena_progress.clear()
+	arena_finish_times.clear()
 
 func _build_environment() -> void:
 	var world := WorldEnvironment.new()
@@ -632,6 +649,8 @@ func _move_players_to_hub() -> void:
 	vehicle = null
 	race_progress.clear()
 	race_finish_times.clear()
+	arena_progress.clear()
+	arena_finish_times.clear()
 	var slot := 0
 	for child in players_container.get_children():
 		var hub_player := child as RushPlayer
@@ -666,6 +685,8 @@ func sync_return_to_hub() -> void:
 	vehicle = null
 	race_progress.clear()
 	race_finish_times.clear()
+	arena_progress.clear()
+	arena_finish_times.clear()
 	for child in players_container.get_children():
 		var hub_player := child as RushPlayer
 		if hub_player != null:
@@ -708,7 +729,15 @@ func _join_session() -> void:
 
 func _start_run() -> void:
 	if NetSession.is_online():
-		_on_session_status_changed("Rush Arena is solo-only in this prototype. Goal Rush is the current LAN team activity.")
+		if active_mode == "sports" or active_mode == "race":
+			_on_session_status_changed("Return to Rush Central before switching activities.")
+			return
+		if multiplayer.is_server():
+			_begin_arena_match()
+			rpc("sync_arena_match_start")
+		else:
+			rpc_id(1, "request_start_arena_match")
+			_on_session_status_changed("Requesting the host to start Rush Arena.")
 		return
 	if not is_instance_valid(player):
 		_on_session_status_changed("Start solo practice or connect to a LAN host first.")
@@ -726,6 +755,118 @@ func _start_run() -> void:
 	action_button.text = "JUMP"
 	hud_label.text = "RUSH ARENA — reach all five glowing checkpoints in order."
 	_update_progress()
+
+func _begin_arena_match() -> void:
+	active_mode = "arena"
+	activity_active = true
+	elapsed = 0.0
+	checkpoint_index = 0
+	arena_progress.clear()
+	arena_finish_times.clear()
+	for child in players_container.get_children():
+		var runner := child as RushPlayer
+		if runner == null:
+			continue
+		var slot := maxi(0, runner.player_id - 1)
+		runner.visible = true
+		runner.set_physics_process(true)
+		runner.collision_layer = 1
+		runner.collision_mask = 1
+		runner.global_position = Vector3(float((slot % 5) - 2) * 2.4, 0.2, 10.0 + float(slot / 5) * 2.4)
+		runner.rotation.y = 0.0
+		runner.velocity = Vector3.ZERO
+		arena_progress[runner.player_id] = 0
+	action_button.text = "JUMP"
+	progress_label.text = "CHECKPOINTS  0 / %d" % checkpoint_total
+	hud_label.text = "RUSH ARENA — multiplayer checkpoint run started. Reach all five checkpoints in order."
+
+@rpc("any_peer", "reliable")
+func request_start_arena_match() -> void:
+	if not multiplayer.is_server():
+		return
+	if active_mode == "sports" or active_mode == "race":
+		return
+	_begin_arena_match()
+	rpc("sync_arena_match_start")
+
+@rpc("authority", "reliable")
+func sync_arena_match_start() -> void:
+	active_mode = "arena"
+	activity_active = true
+	elapsed = 0.0
+	checkpoint_index = 0
+	arena_progress[multiplayer.get_unique_id()] = 0
+	arena_finish_times.clear()
+	if is_instance_valid(player):
+		player.set_physics_process(true)
+	action_button.text = "JUMP"
+	progress_label.text = "CHECKPOINTS  0 / %d" % checkpoint_total
+	hud_label.text = "RUSH ARENA — multiplayer checkpoint run started. Reach all five checkpoints in order."
+
+@rpc("authority", "reliable")
+func sync_arena_progress(peer_id: int, checkpoint_count: int) -> void:
+	arena_progress[peer_id] = checkpoint_count
+	if peer_id == multiplayer.get_unique_id():
+		checkpoint_index = checkpoint_count
+		progress_label.text = "CHECKPOINTS  %d / %d" % [checkpoint_count, checkpoint_total]
+		if checkpoint_count >= checkpoint_total and is_instance_valid(player):
+			player.set_physics_process(false)
+			player.velocity = Vector3.ZERO
+
+func _finish_arena_match() -> void:
+	var winner_id := 0
+	var best_time := INF
+	for key in arena_finish_times.keys():
+		var finish_time := float(arena_finish_times[key])
+		if finish_time < best_time:
+			best_time = finish_time
+			winner_id = int(key)
+	activity_active = false
+	if winner_id == 0:
+		hud_label.text = "RUSH ARENA TIME LIMIT — match ended."
+	else:
+		hud_label.text = "RUSH ARENA COMPLETE — PLAYER %d WINS IN %s." % [winner_id, _format_time(best_time)]
+	if NetSession.is_online():
+		rpc("sync_arena_end", winner_id, best_time)
+	else:
+		ProfileManager.award_xp(100)
+		ProfileManager.unlock_achievement("first_course_complete")
+
+@rpc("authority", "reliable")
+func sync_arena_end(winner_id: int, winning_time: float) -> void:
+	activity_active = false
+	if winner_id == 0:
+		hud_label.text = "RUSH ARENA TIME LIMIT — match ended."
+	else:
+		hud_label.text = "RUSH ARENA COMPLETE — PLAYER %d WINS IN %s." % [winner_id, _format_time(winning_time)]
+
+@rpc("authority", "reliable")
+func sync_arena_reset() -> void:
+	activity_active = false
+	elapsed = 0.0
+	arena_finish_times.clear()
+	checkpoint_index = 0
+	arena_progress[multiplayer.get_unique_id()] = 0
+	if is_instance_valid(player):
+		player.set_physics_process(true)
+		player.velocity = Vector3.ZERO
+	progress_label.text = "CHECKPOINTS  0 / %d" % checkpoint_total
+	timer_label.text = "TIME  00:00.0"
+	hud_label.text = "Rush Arena reset. Press ARENA RUN to start again."
+
+func _place_arena_players() -> void:
+	for child in players_container.get_children():
+		var runner := child as RushPlayer
+		if runner == null:
+			continue
+		var slot := maxi(0, runner.player_id - 1)
+		runner.visible = true
+		runner.set_physics_process(true)
+		runner.collision_layer = 1
+		runner.collision_mask = 1
+		runner.global_position = Vector3(float((slot % 5) - 2) * 2.4, 0.2, 10.0 + float(slot / 5) * 2.4)
+		runner.rotation.y = 0.0
+		runner.velocity = Vector3.ZERO
 
 func _start_race() -> void:
 	if NetSession.is_online():
@@ -1016,6 +1157,29 @@ func _reset_sports_ball() -> void:
 	sports_ball.sleeping = true
 
 func _reset_run() -> void:
+	if active_mode == "arena":
+		if NetSession.is_online() and not multiplayer.is_server():
+			_on_session_status_changed("The host controls the live Arena reset.")
+			return
+		if NetSession.is_online():
+			_place_arena_players()
+			for peer_id in arena_progress.keys():
+				arena_progress[peer_id] = 0
+		elif is_instance_valid(player):
+			player.position = Vector3(0, 0.2, 10)
+			player.velocity = Vector3.ZERO
+			player.set_physics_process(true)
+			checkpoint_index = 0
+		arena_finish_times.clear()
+		checkpoint_index = 0
+		elapsed = 0.0
+		activity_active = false
+		progress_label.text = "CHECKPOINTS  0 / %d" % checkpoint_total
+		timer_label.text = "TIME  00:00.0"
+		hud_label.text = "Rush Arena reset. Press ARENA RUN to start again."
+		if NetSession.is_online():
+			rpc("sync_arena_reset")
+		return
 	if active_mode == "race":
 		if NetSession.is_online() and not multiplayer.is_server():
 			_on_session_status_changed("The host controls the live circuit reset.")
@@ -1065,18 +1229,33 @@ func _reset_run() -> void:
 	_update_progress()
 
 func _on_checkpoint_entered(body: Node3D, index: int) -> void:
-	if body != player or not activity_active or active_mode != "arena":
+	var runner := body as RushPlayer
+	if runner == null or not activity_active or active_mode != "arena":
 		return
-	if index != checkpoint_index:
+	if NetSession.is_online() and not multiplayer.is_server():
 		return
-	checkpoint_index += 1
-	_update_progress()
-	if checkpoint_index >= checkpoint_total:
-		activity_active = false
-		hud_label.text = "ARENA COURSE COMPLETE — %s seconds." % _format_time(elapsed)
-		if not NetSession.is_online():
-			ProfileManager.award_xp(100)
-			ProfileManager.unlock_achievement("first_course_complete")
+	if not NetSession.is_online() and runner != player:
+		return
+	var peer_id := runner.player_id
+	var expected_index := int(arena_progress.get(peer_id, checkpoint_index))
+	if index != expected_index:
+		return
+	var next_index := expected_index + 1
+	if NetSession.is_online():
+		arena_progress[peer_id] = next_index
+	else:
+		checkpoint_index = next_index
+	if not NetSession.is_online() or peer_id == multiplayer.get_unique_id():
+		checkpoint_index = next_index
+		_update_progress()
+	if NetSession.is_online():
+		rpc("sync_arena_progress", peer_id, next_index)
+	if next_index >= checkpoint_total:
+		runner.set_physics_process(false)
+		runner.velocity = Vector3.ZERO
+		arena_finish_times[peer_id] = elapsed
+		if not NetSession.is_online() or arena_finish_times.size() >= arena_progress.size():
+			_finish_arena_match()
 
 func _on_race_checkpoint_entered(body: Node3D, index: int) -> void:
 	var pod := body as RushHoverPod
