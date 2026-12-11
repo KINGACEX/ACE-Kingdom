@@ -20,7 +20,10 @@ func setup_player(id: int) -> void:
 	team_id = 0 if id % 2 == 1 else 1
 	var camera := get_node_or_null("CameraPivot/Camera3D") as Camera3D
 	if camera != null:
-		camera.current = player_id == multiplayer.get_unique_id()
+		var local_peer_id := 1
+		if multiplayer != null:
+			local_peer_id = multiplayer.get_unique_id()
+		camera.current = player_id == local_peer_id
 	apply_appearance()
 
 func apply_appearance() -> void:
