@@ -790,6 +790,7 @@ func _place_race_vehicles() -> void:
 		pod.rotation = Vector3.ZERO
 		pod.velocity = Vector3.ZERO
 		pod.current_speed = 0.0
+		pod.set_physics_process(true)
 
 @rpc("any_peer", "reliable")
 func request_start_race_match() -> void:
@@ -806,6 +807,8 @@ func sync_race_match_start() -> void:
 	activity_active = true
 	elapsed = 0.0
 	race_finish_times.clear()
+	if is_instance_valid(vehicle):
+		vehicle.set_physics_process(true)
 	for child in players_container.get_children():
 		var race_player := child as RushPlayer
 		if race_player != null:
@@ -823,6 +826,9 @@ func sync_race_progress(peer_id: int, checkpoint_count: int) -> void:
 	if peer_id == multiplayer.get_unique_id():
 		race_checkpoint_index = checkpoint_count
 		progress_label.text = "RACE GATES  %d / %d" % [checkpoint_count, RACE_CHECKPOINT_TOTAL]
+		if checkpoint_count >= RACE_CHECKPOINT_TOTAL and is_instance_valid(vehicle):
+			vehicle.set_physics_process(false)
+			vehicle.velocity = Vector3.ZERO
 
 @rpc("authority", "reliable")
 func sync_race_end(winner_id: int, winning_time: float) -> void:
@@ -839,6 +845,10 @@ func sync_race_reset() -> void:
 	race_finish_times.clear()
 	race_checkpoint_index = 0
 	race_progress[multiplayer.get_unique_id()] = 0
+	if is_instance_valid(vehicle):
+		vehicle.set_physics_process(true)
+		vehicle.velocity = Vector3.ZERO
+		vehicle.current_speed = 0.0
 	progress_label.text = "RACE GATES  0 / %d" % RACE_CHECKPOINT_TOTAL
 	timer_label.text = "TIME  00:00.0"
 	hud_label.text = "Circuit reset. Press RUSH RACE to start again."
@@ -1084,6 +1094,8 @@ func _on_race_checkpoint_entered(body: Node3D, index: int) -> void:
 	if NetSession.is_online():
 		rpc("sync_race_progress", peer_id, next_index)
 	if next_index >= RACE_CHECKPOINT_TOTAL:
+		pod.set_physics_process(false)
+		pod.velocity = Vector3.ZERO
 		race_finish_times[peer_id] = elapsed
 		if not NetSession.is_online() or race_finish_times.size() >= race_progress.size():
 			_finish_race_match()
