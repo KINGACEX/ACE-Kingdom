@@ -6,10 +6,12 @@ The GitHub Actions workflow downloads the pinned Godot 4.7.2 stable binary and r
 
 1. Project import and GDScript parse check.
 2. Main-scene boot for 120 frames.
-3. Two-process local ENet connection test.
-4. Reliable RPC ping/pong round trip between the test client and server.
+3. Main scene boot for 120 frames.
+4. Solo gameplay smoke test covering Rush Central initialization, solo player spawn, five ordered race-gate progression, Goal Rush initialization, score increment, and return-to-hub state.
+5. Two-process local ENet connection test.
+6. Reliable RPC ping/pong round trip between the test client and server.
 
-A passing CI run confirms these automated checks only. It does not prove the full game works on Android or across separate devices.
+The gameplay smoke test exercises the activity state and scoring methods directly; it does not simulate human touch input, real collision timing, or a full multiplayer match. A passing CI run confirms these automated checks only. It does not prove the full game works on Android or across separate devices.
 
 ## Hub checks
 
@@ -102,6 +104,7 @@ Do not expose the host to the public internet. This is a LAN development test, n
 |---|---|---|
 | Godot 4.7.2 project import and script parse | PASS | GitHub Actions |
 | Main scene 120-frame headless boot | PASS | GitHub Actions |
+| Solo Rush Central, race progression, Goal Rush scoring, and hub-return logic | PASS | GitHub Actions gameplay smoke test |
 | Local ENet connection and RPC ping/pong | PASS | GitHub Actions |
 | Solo movement and activity completion | NOT TESTED | Requires interactive play |
 | Rush Central hub transitions | NOT TESTED | Requires interactive play |
