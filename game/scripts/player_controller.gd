@@ -14,6 +14,60 @@ var server_move_input: Vector2 = Vector2.ZERO
 var server_jump_requested: bool = false
 var server_sprint: bool = false
 var state_sync_timer: float = 0.0
+var _animation_phase: float = 0.0
+var _movement_blend: float = 0.0
+var _left_arm_rest: Vector3 = Vector3.ZERO
+var _right_arm_rest: Vector3 = Vector3.ZERO
+var _left_leg_rest: Vector3 = Vector3.ZERO
+var _right_leg_rest: Vector3 = Vector3.ZERO
+var _torso_rest: Vector3 = Vector3.ZERO
+
+func _ready() -> void:
+	var left_arm := get_node_or_null("Visual/LeftArm") as Node3D
+	var right_arm := get_node_or_null("Visual/RightArm") as Node3D
+	var left_leg := get_node_or_null("Visual/LeftLeg") as Node3D
+	var right_leg := get_node_or_null("Visual/RightLeg") as Node3D
+	var torso := get_node_or_null("Visual/Torso") as Node3D
+	if left_arm != null:
+		_left_arm_rest = left_arm.rotation
+	if right_arm != null:
+		_right_arm_rest = right_arm.rotation
+	if left_leg != null:
+		_left_leg_rest = left_leg.rotation
+	if right_leg != null:
+		_right_leg_rest = right_leg.rotation
+	if torso != null:
+		_torso_rest = torso.rotation
+
+func _process(delta: float) -> void:
+	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+	_movement_blend = move_toward(_movement_blend, clampf(horizontal_speed / sprint_speed, 0.0, 1.0), delta * 7.0)
+	_animation_phase += delta * (7.0 + horizontal_speed * 0.85)
+	var swing := sin(_animation_phase) * 0.62 * _movement_blend
+	var bob := absf(cos(_animation_phase)) * 0.055 * _movement_blend
+
+	var left_arm := get_node_or_null("Visual/LeftArm") as Node3D
+	var right_arm := get_node_or_null("Visual/RightArm") as Node3D
+	var left_leg := get_node_or_null("Visual/LeftLeg") as Node3D
+	var right_leg := get_node_or_null("Visual/RightLeg") as Node3D
+	var torso := get_node_or_null("Visual/Torso") as Node3D
+	var visual := get_node_or_null("Visual") as Node3D
+
+	if left_arm != null:
+		left_arm.rotation = _left_arm_rest + Vector3(swing, 0.0, 0.0)
+	if right_arm != null:
+		right_arm.rotation = _right_arm_rest - Vector3(swing, 0.0, 0.0)
+	if left_leg != null:
+		left_leg.rotation = _left_leg_rest - Vector3(swing * 0.72, 0.0, 0.0)
+	if right_leg != null:
+		right_leg.rotation = _right_leg_rest + Vector3(swing * 0.72, 0.0, 0.0)
+	if torso != null:
+		torso.rotation = _torso_rest + Vector3(-0.045 * _movement_blend, 0.0, 0.0)
+		torso.position.y = 1.05 + bob
+	if visual != null and horizontal_speed > 0.2:
+		var movement_direction := Vector3(velocity.x, 0.0, velocity.z).normalized()
+		var target_yaw := atan2(movement_direction.x, movement_direction.z) + PI
+		visual.rotation.y = lerp_angle(visual.rotation.y, target_yaw, delta * 9.0)
 
 func setup_player(id: int) -> void:
 	player_id = id
