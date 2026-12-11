@@ -112,7 +112,7 @@ jobs:
           cp "$HOME/.android/debug.keystore" "$GODOT_ANDROID_KEYSTORE_DEBUG_PATH"
           mkdir -p game/build
           Godot_v4.7.2-stable_linux.x86_64 --headless --path game \
-            --export-debug "Android Debug" game/build/ACE_RUSHVERSE-debug.apk
+            --export-debug "Android Debug" build/ACE_RUSHVERSE-debug.apk
           test -s game/build/ACE_RUSHVERSE-debug.apk
 
       - name: Upload temporary test APK
