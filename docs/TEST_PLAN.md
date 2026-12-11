@@ -8,10 +8,11 @@ The GitHub Actions workflow downloads the pinned Godot 4.7.2 stable binary and r
 2. Main-scene boot for 120 frames.
 3. Main scene boot for 120 frames.
 4. Solo gameplay smoke test covering Rush Central initialization, solo player spawn, five ordered race-gate progression, Goal Rush initialization, score increment, and return-to-hub state.
-5. Two-process local ENet connection test.
-6. Reliable RPC ping/pong round trip between the test client and server.
+5. Two-process Arena, hover-pod race, and Goal Rush integration test: client/server startup, replicated activity starts/results, server-side progress/scoring, and score/progress updates.
+6. Two-process local ENet connection test.
+7. Reliable RPC ping/pong round trip between the test client and server.
 
-The gameplay smoke test exercises the activity state and scoring methods directly; it does not simulate human touch input, real collision timing, or a full multiplayer match. A passing CI run confirms these automated checks only. It does not prove the full game works on Android or across separate devices.
+The solo gameplay smoke test exercises activity state and scoring methods directly; it does not simulate human touch input or real collision timing. The two-process multiplayer test runs separate host and client processes and verifies state replication, but it still triggers checkpoint/goal callbacks programmatically rather than validating continuous movement, collision timing, or network performance. A passing CI run confirms these automated checks only. It does not prove the full game works on Android or across separate physical devices.
 
 ## Hub checks
 
@@ -105,10 +106,11 @@ Do not expose the host to the public internet. This is a LAN development test, n
 | Godot 4.7.2 project import and script parse | PASS | GitHub Actions |
 | Main scene 120-frame headless boot | PASS | GitHub Actions |
 | Solo Rush Central, Arena checkpoints, race progression, Goal Rush scoring, and hub-return logic | PASS | GitHub Actions gameplay smoke test |
+| Two-process Arena, hover-pod race, and Goal Rush state replication | PASS | GitHub Actions multiplayer integration test |
 | Local ENet connection and RPC ping/pong | PASS | GitHub Actions |
 | Solo movement and activity completion | NOT TESTED | Requires interactive play |
 | Rush Central hub transitions | NOT TESTED | Requires interactive play |
-| Two-device LAN player replication | NOT TESTED | Requires two devices |
+| Two-physical-device continuous movement and LAN stability | NOT TESTED | Requires two devices on a trusted LAN |
 | Multiplayer hover-pod race scoring | NOT TESTED | Requires two devices |
 | Goal Rush multiplayer scoring | NOT TESTED | Requires two devices |
 | Profile and cosmetic persistence | NOT TESTED | Requires interactive play |
