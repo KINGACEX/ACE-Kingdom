@@ -20,11 +20,11 @@ This repository contains the game project, engineering documentation, and verifi
 ## Implemented prototype slices
 
 - **Rush Central:** central plaza blockout, three interactive activity gates, activity selection, and return-to-hub flow.
-- **Rush Arena:** five ordered checkpoints, timer, stylized in-game movement, and touch-control UI.
+- **Rush Arena:** five ordered checkpoints, solo progression, and server-authoritative LAN match-scoring logic (separate-device testing still outstanding).
 - **Rush Racing:** fictional hover-pod movement and a five-gate circuit, with LAN replication and server-side gate progression implemented in code.
 - **Rush Sports / Goal Rush:** two teams, two goals, server-validated kick requests, server-simulated ball movement, replicated scores, and match-end conditions.
 - **Player foundation:** local display name, XP, achievements, local profile persistence, and three free visual outfits with XP-based unlocks.
-- **Multiplayer foundation:** LAN host/join, player and hover-pod spawning, server-side movement simulation, client-side prediction, and periodic state replication.
+- **Multiplayer foundation:** LAN host/join, player and hover-pod spawning, server-side movement simulation, client-side prediction, periodic state replication, and server-validated Rush Arena, hover-pod race, and Goal Rush scoring logic.
 - **Automated checks:** Godot 4.7.2 project import/script parse, 120-frame main-scene boot, and local ENet RPC round-trip in GitHub Actions.
 
 ## Verification still required
