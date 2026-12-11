@@ -7,7 +7,7 @@ func _initialize() -> void:
 	call_deferred("_run_multiplayer_game_smoke")
 
 func _run_multiplayer_game_smoke() -> void:
-	set_multiplayer(MultiplayerAPI.create_default_interface())
+	set_multiplayer(MultiplayerAPI.create_default_interface(), NodePath("/root"))
 	main_scene = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main_scene)
 	await process_frame
@@ -80,11 +80,11 @@ func _run_server() -> void:
 func _run_client() -> void:
 	_check(NetSession.join("127.0.0.1"), "LAN client begins connecting.")
 	var frames := 0
-	while root.multiplayer.get_peers().is_empty() and frames < 360:
+	while root.root.multiplayer.get_peers().is_empty() and frames < 360:
 		await process_frame
 		frames += 1
-	_check(not multiplayer.get_peers().is_empty(), "Client connects to the host.")
-	if multiplayer.get_peers().is_empty():
+	_check(not root.multiplayer.get_peers().is_empty(), "Client connects to the host.")
+	if root.multiplayer.get_peers().is_empty():
 		_finish_client()
 		return
 
@@ -98,7 +98,7 @@ func _run_client() -> void:
 		await process_frame
 		frames += 1
 	_check(not main_scene.activity_active and main_scene.hud_label.text.contains("RUSH ARENA COMPLETE"), "Client receives the Arena result.")
-	_check(main_scene.arena_progress.get(root.multiplayer.get_unique_id(), 0) == main_scene.checkpoint_total, "Client receives its Arena checkpoint progress.")
+	_check(main_scene.arena_progress.get(root.root.multiplayer.get_unique_id(), 0) == main_scene.checkpoint_total, "Client receives its Arena checkpoint progress.")
 
 	frames = 0
 	while main_scene.active_mode != "" and frames < 360:
@@ -114,7 +114,7 @@ func _run_client() -> void:
 		await process_frame
 		frames += 1
 	_check(not main_scene.activity_active and main_scene.hud_label.text.contains("HOVER-POD CIRCUIT COMPLETE"), "Client receives the hover-pod race result.")
-	_check(main_scene.race_progress.get(multiplayer.get_unique_id(), 0) == main_scene.RACE_CHECKPOINT_TOTAL, "Client receives its race gate progress.")
+	_check(main_scene.race_progress.get(root.multiplayer.get_unique_id(), 0) == main_scene.RACE_CHECKPOINT_TOTAL, "Client receives its race gate progress.")
 
 	frames = 0
 	while main_scene.active_mode != "" and frames < 360:
