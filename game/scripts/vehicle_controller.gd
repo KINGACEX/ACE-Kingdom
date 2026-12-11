@@ -43,7 +43,10 @@ func setup_vehicle(id: int) -> void:
 	player_id = id
 	var camera := get_node_or_null("CameraPivot/Camera3D") as Camera3D
 	if camera != null:
-		camera.current = player_id == multiplayer.get_unique_id()
+		var local_peer_id := 1
+		if multiplayer != null:
+			local_peer_id = multiplayer.get_unique_id()
+		camera.current = player_id == local_peer_id
 
 func set_touch_input(value: Vector2) -> void:
 	touch_input = value.limit_length(1.0)
