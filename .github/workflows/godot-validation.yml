@@ -44,10 +44,10 @@ jobs:
         shell: bash
         run: |
           set -e
-          godot --headless --path game --script res://tests/multiplayer_game_smoke.gd -- server &
+          godot --headless --path game res://tests/multiplayer_game_smoke.tscn -- server &
           SERVER_PID=$!
           sleep 1
-          godot --headless --path game --script res://tests/multiplayer_game_smoke.gd -- client
+          godot --headless --path game res://tests/multiplayer_game_smoke.tscn -- client
           wait "$SERVER_PID"
 
       - name: Test local ENet client-server connection
