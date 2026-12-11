@@ -7,7 +7,7 @@ func _initialize() -> void:
 	call_deferred("_run_multiplayer_game_smoke")
 
 func _run_multiplayer_game_smoke() -> void:
-	root.multiplayer = MultiplayerAPI.create_default_interface()
+	set_multiplayer(MultiplayerAPI.create_default_interface())
 	main_scene = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main_scene)
 	await process_frame
