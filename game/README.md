@@ -48,7 +48,7 @@ Use only a network you own or have permission to test. This is a local developme
 
 ## Current limitations
 
-- Multiplayer code passes Godot headless import and scene-boot checks, plus a separate local ENet RPC round-trip test. Two-device LAN behavior has not yet been independently verified.
+- Multiplayer code passes Godot headless import/scene-boot checks, a two-process Arena/race/Goal Rush state-replication smoke test, and a separate ENet RPC round-trip test. Continuous movement and two-physical-device LAN behavior still require manual validation.
 - Rush Arena checkpoint progression and match scoring are server-authoritative in the LAN code path; multi-device testing remains outstanding.
 - Rush Racing has LAN hover-pod input/state and server-side gate progression in code; multi-device match validation remains outstanding.
 - Goal Rush has server-authoritative ball movement and scoring in code; multi-device match validation remains outstanding.
