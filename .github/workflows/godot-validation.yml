@@ -40,6 +40,16 @@ jobs:
       - name: Test Rush Central, Arena, hover-pod race, and Goal Rush gameplay
         run: godot --headless --path game --script res://tests/gameplay_smoke.gd
 
+      - name: Test two-client Arena, race, and Goal Rush replication
+        shell: bash
+        run: |
+          set -e
+          godot --headless --path game --script res://tests/multiplayer_game_smoke.gd -- server &
+          SERVER_PID=$!
+          sleep 1
+          godot --headless --path game --script res://tests/multiplayer_game_smoke.gd -- client
+          wait "$SERVER_PID"
+
       - name: Test local ENet client-server connection
         shell: bash
         run: |
