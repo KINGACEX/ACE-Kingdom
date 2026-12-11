@@ -36,10 +36,10 @@ The approved target is the complete proposed MVP. Delivery is staged so every ph
 **Exit gate:** session behavior and limits are measured, not assumed. The networking path is implemented but not yet validated across separate devices.
 
 ## Phase 3 — Three complete MVP activities
-- [x] Rush Arena local checkpoint-course prototype.
+- [x] Rush Arena checkpoint-course prototype and server-authoritative LAN scoring implementation.
 - [x] Rush Racing fictional hover-pod circuit with LAN gate-scoring logic.
 - [x] Rush Sports Blue-versus-Red Goal Rush prototype with server-authoritative ball/scoring logic.
-- [ ] Server-authoritative Rush Arena match scoring.
+- [x] Server-authoritative Rush Arena match scoring implementation.
 - [ ] Multi-device hover-pod race and Goal Rush validation, reconnect handling, and gameplay tuning.
 - [ ] Unified match start/end/results, rematch, and return-to-hub flow.
 
