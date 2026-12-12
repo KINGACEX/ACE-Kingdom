@@ -18,8 +18,15 @@ var brake_requested: bool = false
 var server_move_input: Vector2 = Vector2.ZERO
 var server_brake_requested: bool = false
 var state_sync_timer: float = 0.0
+var _hover_phase: float = 0.0
+var _visual_rest_positions: Dictionary = {}
 
 func _ready() -> void:
+	for node_path in ["Body", "Canopy", "HoverPodFrontLeft", "HoverPodFrontRight", "HoverPodRearLeft", "HoverPodRearRight", "EnergySkid"]:
+		var visual_node := get_node_or_null(node_path) as Node3D
+		if visual_node != null:
+			_visual_rest_positions[node_path] = visual_node.position
+
 	var body_material := StandardMaterial3D.new()
 	body_material.albedo_color = Color(0.06, 0.68, 0.9)
 	body_material.metallic = 0.32
@@ -38,6 +45,22 @@ func _ready() -> void:
 	glow_material.emission = Color(0.02, 0.52, 0.9)
 	for pod_name in ["HoverPodFrontLeft", "HoverPodFrontRight", "HoverPodRearLeft", "HoverPodRearRight", "EnergySkid"]:
 		(get_node(pod_name) as MeshInstance3D).material_override = glow_material
+
+func _process(delta: float) -> void:
+	_hover_phase += delta * (4.0 + absf(current_speed) * 0.12)
+	var bob := sin(_hover_phase) * 0.045
+	for node_path in _visual_rest_positions.keys():
+		var visual_node := get_node_or_null(str(node_path)) as Node3D
+		if visual_node == null:
+			continue
+		var rest_position: Vector3 = _visual_rest_positions[node_path]
+		var bob_scale := 0.65 if str(node_path) == "EnergySkid" else 1.0
+		visual_node.position.y = rest_position.y + bob * bob_scale
+
+	var body := get_node_or_null("Body") as Node3D
+	if body != null:
+		var steering_amount := server_move_input.x * clampf(absf(current_speed) / maximum_speed, 0.0, 1.0)
+		body.rotation.z = move_toward(body.rotation.z, -steering_amount * 0.075, delta * 2.8)
 
 func setup_vehicle(id: int) -> void:
 	player_id = id
