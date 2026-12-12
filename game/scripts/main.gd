@@ -341,6 +341,86 @@ func _build_hub() -> void:
 	_add_visual_box("Skyline East Tower", Vector3(28, 10, 54), Vector3(9, 20, 9), Color(0.08, 0.16, 0.28))
 	_add_visual_box("Skyline Far Tower", Vector3(-24, 7, 76), Vector3(7, 14, 7), Color(0.05, 0.11, 0.2))
 
+	# Low-cost plaza dressing: layered paths, planted islands, and beacon lamps.
+	_add_visual_box("Arena Portal Plaza Pad", Vector3(-10, 0.09, 47), Vector3(5.4, 0.12, 5.4), Color(0.04, 0.28, 0.42))
+	_add_visual_box("Racing Portal Plaza Pad", Vector3(0, 0.09, 47), Vector3(5.4, 0.12, 5.4), Color(0.38, 0.2, 0.06))
+	_add_visual_box("Sports Portal Plaza Pad", Vector3(10, 0.09, 47), Vector3(5.4, 0.12, 5.4), Color(0.04, 0.34, 0.2))
+	_add_visual_box("Beacon Approach Line", Vector3(0, 0.07, 60), Vector3(1.1, 0.06, 9), Color(0.12, 0.42, 0.55))
+	_add_visual_box("Plaza West Walkway", Vector3(-14, 0.06, 55), Vector3(1.0, 0.05, 22), Color(0.12, 0.22, 0.3))
+	_add_visual_box("Plaza East Walkway", Vector3(14, 0.06, 55), Vector3(1.0, 0.05, 22), Color(0.12, 0.22, 0.3))
+	_add_hub_tree("West Garden North", Vector3(-16, 0.0, 70))
+	_add_hub_tree("West Garden South", Vector3(-16, 0.0, 45))
+	_add_hub_tree("East Garden North", Vector3(16, 0.0, 70))
+	_add_hub_tree("East Garden South", Vector3(16, 0.0, 45))
+	_add_hub_lamp("West Plaza Lamp", Vector3(-13, 0.0, 56))
+	_add_hub_lamp("East Plaza Lamp", Vector3(13, 0.0, 56))
+	_add_hub_lamp("Beacon Approach Lamp", Vector3(0, 0.0, 63))
+
+
+func _add_hub_tree(tree_name: String, tree_position: Vector3) -> void:
+	var trunk := MeshInstance3D.new()
+	trunk.name = tree_name + " Trunk"
+	trunk.position = tree_position + Vector3(0, 1.0, 0)
+	var trunk_mesh := CylinderMesh.new()
+	trunk_mesh.top_radius = 0.22
+	trunk_mesh.bottom_radius = 0.32
+	trunk_mesh.height = 2.0
+	trunk_mesh.radial_segments = 7
+	trunk.mesh = trunk_mesh
+	var trunk_material := StandardMaterial3D.new()
+	trunk_material.albedo_color = Color(0.22, 0.15, 0.1)
+	trunk_material.roughness = 1.0
+	trunk.material_override = trunk_material
+	add_child(trunk)
+
+	var crown := MeshInstance3D.new()
+	crown.name = tree_name + " Crown"
+	crown.position = tree_position + Vector3(0, 2.55, 0)
+	var crown_mesh := SphereMesh.new()
+	crown_mesh.radius = 1.25
+	crown_mesh.height = 2.2
+	crown_mesh.radial_segments = 8
+	crown_mesh.rings = 4
+	crown.mesh = crown_mesh
+	var crown_material := StandardMaterial3D.new()
+	crown_material.albedo_color = Color(0.035, 0.28, 0.22)
+	crown_material.roughness = 0.92
+	crown.material_override = crown_material
+	add_child(crown)
+
+func _add_hub_lamp(lamp_name: String, lamp_position: Vector3) -> void:
+	var pole := MeshInstance3D.new()
+	pole.name = lamp_name + " Pole"
+	pole.position = lamp_position + Vector3(0, 2.3, 0)
+	var pole_mesh := CylinderMesh.new()
+	pole_mesh.top_radius = 0.07
+	pole_mesh.bottom_radius = 0.11
+	pole_mesh.height = 4.6
+	pole_mesh.radial_segments = 6
+	pole.mesh = pole_mesh
+	var pole_material := StandardMaterial3D.new()
+	pole_material.albedo_color = Color(0.08, 0.16, 0.22)
+	pole_material.metallic = 0.55
+	pole_material.roughness = 0.48
+	pole.material_override = pole_material
+	add_child(pole)
+
+	var lamp := MeshInstance3D.new()
+	lamp.name = lamp_name + " Emitter"
+	lamp.position = lamp_position + Vector3(0, 4.55, 0)
+	var lamp_mesh := SphereMesh.new()
+	lamp_mesh.radius = 0.3
+	lamp_mesh.height = 0.6
+	lamp_mesh.radial_segments = 8
+	lamp_mesh.rings = 4
+	lamp.mesh = lamp_mesh
+	var lamp_material := StandardMaterial3D.new()
+	lamp_material.albedo_color = Color(0.28, 0.82, 1.0)
+	lamp_material.emission_enabled = true
+	lamp_material.emission = Color(0.12, 0.58, 0.95)
+	lamp.material_override = lamp_material
+	add_child(lamp)
+
 func _add_hub_portal(portal_name: String, center_x: float, tint: Color, activity_id: String) -> void:
 	_add_box(portal_name + " Left Frame", Vector3(center_x - 1.7, 2.2, 42), Vector3(0.35, 4.4, 0.55), tint)
 	_add_box(portal_name + " Right Frame", Vector3(center_x + 1.7, 2.2, 42), Vector3(0.35, 4.4, 0.55), tint)
