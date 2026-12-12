@@ -66,6 +66,7 @@ The approved target is the complete proposed MVP. Delivery is staged so every ph
 - [ ] Privacy, report, block, and moderation design.
 - [ ] Original sound and further visual polish.
 - [x] Rush Central plaza dressing pass with low-cost gardens, lamps, portal pads, and approach markings.
+- [x] Subtle player idle-breathing animation and hover-pod suspension/steering animation.
 
 **Exit gate:** device-tested MVP candidate with known limitations documented.
 
