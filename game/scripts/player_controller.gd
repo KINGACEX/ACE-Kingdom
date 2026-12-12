@@ -45,6 +45,7 @@ func _process(delta: float) -> void:
 	_animation_phase += delta * (7.0 + horizontal_speed * 0.85)
 	var swing := sin(_animation_phase) * 0.62 * _movement_blend
 	var bob := absf(cos(_animation_phase)) * 0.055 * _movement_blend
+	var idle_breath := sin(_animation_phase * 0.55) * 0.018 * (1.0 - _movement_blend)
 
 	var left_arm := get_node_or_null("Visual/LeftArm") as Node3D
 	var right_arm := get_node_or_null("Visual/RightArm") as Node3D
@@ -63,7 +64,7 @@ func _process(delta: float) -> void:
 		right_leg.rotation = _right_leg_rest + Vector3(swing * 0.72, 0.0, 0.0)
 	if torso != null:
 		torso.rotation = _torso_rest + Vector3(-0.045 * _movement_blend, 0.0, 0.0)
-		torso.position.y = 1.05 + bob
+		torso.position.y = 1.05 + bob + idle_breath
 	if visual != null and horizontal_speed > 0.2:
 		var movement_direction := Vector3(velocity.x, 0.0, velocity.z).normalized()
 		var target_yaw := atan2(movement_direction.x, movement_direction.z) + PI
