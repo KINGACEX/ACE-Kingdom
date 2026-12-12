@@ -59,12 +59,13 @@ The approved target is the complete proposed MVP. Delivery is staged so every ph
 **Exit gate:** a player can move between hub and activities and see securely persisted progress.
 
 ## Phase 5 — Mobile quality and safety
-- [ ] Android build/export checks.
+- [x] Android debug APK export checks in GitHub Actions.
 - [ ] Touch UI and multiple aspect-ratio checks.
 - [ ] Lower-end Android performance profile.
 - [ ] Accessibility and readability pass.
 - [ ] Privacy, report, block, and moderation design.
-- [ ] Original sound and visual polish.
+- [ ] Original sound and further visual polish.
+- [x] Rush Central plaza dressing pass with low-cost gardens, lamps, portal pads, and approach markings.
 
 **Exit gate:** device-tested MVP candidate with known limitations documented.
 
