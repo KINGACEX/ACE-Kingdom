@@ -91,7 +91,8 @@ Do not expose the host to the public internet. This is a LAN development test, n
 
 ## Android device validation
 
-- Install only a locally built test package after export configuration is complete.
+- [x] Debug APK export completes in GitHub Actions (run 48788149070).
+- [ ] Install the exported debug package on the target Android device and confirm first launch.
 - Confirm landscape orientation and UI safe areas.
 - Check touch controls on multiple screen sizes.
 - Check that movement and action buttons do not overlap menus.
@@ -115,7 +116,8 @@ Do not expose the host to the public internet. This is a LAN development test, n
 | Goal Rush multiplayer scoring | NOT TESTED | Requires two devices |
 | Profile and cosmetic persistence | NOT TESTED | Requires interactive play |
 | 8–12 player load test | NOT TESTED | Requires controlled test clients |
-| Android export and installation | NOT TESTED | Export setup pending |
+| Android debug APK export | PASS | GitHub Actions Android debug build run 48788149070 |
+| Android installation and first-launch smoke test | NOT TESTED | Requires target Android device |
 | Real-device performance | NOT TESTED | Requires target Android device |
 
 Never change a NOT TESTED result to PASS without recorded evidence.
